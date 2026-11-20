@@ -1,0 +1,204 @@
+<template>
+  <section class="chart">
+    <template v-if="timestamps.length === 0">
+      <h2>{{ title }}</h2>
+      <p class="empty">No samples yet — polling every 60s.</p>
+    </template>
+    <div v-else ref="rootRef" />
+  </section>
+</template>
+
+<script setup lang="ts">
+import { onBeforeUnmount, ref, watch } from "vue";
+import uPlot, { type AlignedData, type Options } from "uplot";
+import "uplot/dist/uPlot.min.css";
+import { COLORS, rgba, type PaletteColor } from "./colors";
+
+export type SeriesDef = {
+  label: string;
+  color: PaletteColor;
+  values: (number | null)[];
+};
+
+const props = defineProps<{
+  title: string;
+  timestamps: number[];
+  series: SeriesDef[];
+  unit?: string;
+}>();
+
+const formatLocalizedNumber = (value: number | null | undefined): string => {
+  if (value == null || Number.isNaN(value)) return "—";
+  return value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+};
+
+const formatLocalizedTime = (tsSec: number, incrSec: number, spanSec: number): string => {
+  const d = new Date(tsSec * 1000);
+  const multiDay = spanSec >= 86_400;
+  const longRange = spanSec >= 7 * 86_400;
+
+  // Date only long range.
+  if (incrSec >= 86_400 || (longRange && incrSec >= 12 * 3_600)) {
+    return d.toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  }
+
+  if (multiDay || incrSec >= 3_600) {
+    return d.toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  }
+
+  return d.toLocaleTimeString(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+};
+
+const livePlots = new Set<uPlot>();
+
+const cursorAtLatest = (u: uPlot): void => {
+  const xs = u.data[0];
+  if (!xs || xs.length === 0) return;
+  const idx = xs.length - 1;
+  const left = Math.round(u.valToPos(xs[idx]!, "x"));
+  u.setLegend({ idx });
+  u.setCursor({ left, top: u.over.clientHeight / 2 });
+};
+
+const snapAllToLatest = (): void => {
+  for (const u of livePlots) cursorAtLatest(u);
+};
+
+const isCursorHideSync = (type: string, x: number): boolean =>
+  type === "mousemove" && x < 0;
+
+const rootRef = ref<HTMLDivElement | null>(null);
+let plot: uPlot | null = null;
+let resizeObserver: ResizeObserver | null = null;
+let onLeave: (() => void) | null = null;
+
+const destroyPlot = () => {
+  if (plot && onLeave) {
+    plot.over.removeEventListener("mouseleave", onLeave);
+  }
+  if (plot) livePlots.delete(plot);
+  resizeObserver?.disconnect();
+  resizeObserver = null;
+  onLeave = null;
+  plot?.destroy();
+  plot = null;
+};
+
+const buildPlot = () => {
+  destroyPlot();
+  const el = rootRef.value;
+  if (!el || props.timestamps.length === 0) return;
+
+  const xs = props.timestamps;
+  const spanSec = xs.length >= 2 ? xs[xs.length - 1]! - xs[0]! : 0;
+  const data: AlignedData = [xs, ...props.series.map((s) => s.values)];
+  const dualY = props.series.length >= 2;
+
+  const yAxes = props.series.map((s, i) => {
+    const scale = `y${i}`;
+    const onRight = dualY && i > 0;
+    return {
+      scale,
+      side: onRight ? 1 : 3,
+      stroke: s.color.hex,
+      grid: {
+        show: i === 0,
+        stroke: rgba(COLORS.navy, 0.1),
+        width: 1,
+      },
+      ticks: { stroke: rgba(s.color, 0.45) },
+      size: 56,
+      label: props.unit,
+      values: (_u: uPlot, splits: number[]) => splits.map((v) => formatLocalizedNumber(v)),
+    };
+  });
+
+  const opts: Options = {
+    width: el.clientWidth || 640,
+    height: 230,
+    title: props.title,
+    cursor: {
+      show: true,
+      sync: {
+        key: "evcc-radar",
+        filters: {
+          pub: (type, _client, x) => !isCursorHideSync(type, x),
+          sub: (type, _client, x) => !isCursorHideSync(type, x),
+        },
+      },
+    },
+    scales: {
+      x: { time: true },
+      ...Object.fromEntries(props.series.map((_, i) => [`y${i}`, {}])),
+    },
+    axes: [
+      {
+        stroke: COLORS.navy.hex,
+        grid: { stroke: rgba(COLORS.navy, 0.1), width: 1 },
+        ticks: { stroke: rgba(COLORS.navy, 0.2) },
+        values: (_u, splits, _axisIdx, _foundSpace, foundIncr) =>
+          splits.map((v) => formatLocalizedTime(v, foundIncr, spanSec)),
+      },
+      ...yAxes,
+    ],
+    series: [
+      {
+        value: (_u, raw) => (raw == null ? "—" : formatLocalizedTime(raw, 1, spanSec)),
+      },
+      ...props.series.map((s, i) => ({
+        label: s.label,
+        scale: `y${i}`,
+        stroke: s.color.hex,
+        width: 2.25,
+        fill: rgba(s.color, i === 0 ? 0.16 : 0.1),
+        points: { show: props.timestamps.length < 80, size: 5, fill: s.color.hex },
+        value: (_u: uPlot, raw: number | null) => formatLocalizedNumber(raw),
+      })),
+    ],
+    legend: { show: true, live: true },
+    hooks: {
+      ready: [cursorAtLatest],
+      setData: [cursorAtLatest],
+    },
+  };
+
+  plot = new uPlot(opts, data, el);
+  livePlots.add(plot);
+
+  // After uPlot hides the local cursor, restamp every chart onto the latest sample.
+  onLeave = () => {
+    setTimeout(snapAllToLatest, 0);
+  };
+  plot.over.addEventListener("mouseleave", onLeave);
+
+  resizeObserver = new ResizeObserver(() => {
+    if (!rootRef.value || !plot) return;
+    plot.setSize({
+      width: rootRef.value.clientWidth,
+      height: 230,
+    });
+    snapAllToLatest();
+  });
+  resizeObserver.observe(el);
+};
+
+watch(
+  () => [props.title, props.timestamps, props.series, props.unit] as const,
+  () => buildPlot(),
+  { flush: "post", deep: true, immediate: true },
+);
+
+onBeforeUnmount(destroyPlot);
+</script>

@@ -1,0 +1,181 @@
+:root {
+  color-scheme: light;
+  --evcc-green: #0fdd41;
+  --evcc-dark-green: #076f20;
+  --evcc-navy: #1c2445;
+  --evcc-yellow: #faf000;
+  --evcc-orange: #ff9000;
+  --bg: #f3faf5;
+  --ink: #1c2445;
+  --muted: #5a6480;
+  --line: #cfe8d6;
+  --accent: #0fdd41;
+  --accent-deep: #076f20;
+  --surface: #ffffff;
+  --surface-soft: #e8f9ec;
+  font-family: "Montserrat", "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 420px at 8% -5%, rgba(15, 221, 65, 0.28) 0%, transparent 55%),
+    radial-gradient(700px 380px at 95% 5%, rgba(255, 144, 0, 0.18) 0%, transparent 50%),
+    radial-gradient(600px 300px at 70% 100%, rgba(250, 240, 0, 0.2) 0%, transparent 45%),
+    linear-gradient(180deg, #eefcf1 0%, var(--bg) 40%, #fff8e8 100%);
+  color: var(--ink);
+}
+
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+  padding: 1.25rem 1.35rem;
+  border: 2px solid var(--ink);
+  background:
+    linear-gradient(135deg, rgba(15, 221, 65, 0.18) 0%, transparent 42%),
+    linear-gradient(225deg, rgba(255, 144, 0, 0.12) 0%, transparent 40%),
+    var(--surface);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bolt {
+  flex-shrink: 0;
+  width: 2.1rem;
+  height: 2.1rem;
+  color: var(--evcc-green);
+  filter: drop-shadow(0 0 8px rgba(15, 221, 65, 0.55));
+}
+
+h1 {
+  margin: 0;
+  font-weight: 700;
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  letter-spacing: -0.03em;
+  color: var(--evcc-navy);
+}
+
+h1 .radar {
+  color: var(--evcc-dark-green);
+}
+
+.meta {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.ranges {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.ranges button {
+  appearance: none;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.45rem 0.75rem;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.ranges button:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.ranges button.active {
+  background: var(--evcc-green);
+  color: var(--evcc-navy);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.chart {
+  margin: 0 0 1.35rem;
+  padding: 0.85rem 1rem 0.65rem;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+  box-shadow: 4px 4px 0 rgba(28, 36, 69, 0.12);
+}
+
+.empty,
+.error {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.error {
+  color: #fc440f;
+  font-weight: 600;
+}
+
+.disclaimer {
+  margin: 2rem 0 0;
+  padding: 0.9rem 1rem;
+  border-left: 4px solid var(--evcc-orange);
+  background: rgba(255, 144, 0, 0.1);
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  font-weight: 500;
+}
+
+.disclaimer strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.disclaimer a {
+  color: var(--evcc-dark-green);
+  font-weight: 700;
+}
+
+.disclaimer code {
+  font-size: 0.9em;
+  color: var(--ink);
+}
+
+.uplot {
+  font-family: inherit;
+}
+
+.u-legend {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.u-title {
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  color: var(--ink) !important;
+  letter-spacing: -0.02em;
+}

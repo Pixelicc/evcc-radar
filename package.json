@@ -1,0 +1,30 @@
+{
+  "name": "evcc-radar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c teal,amber \"bun --watch run src/server/index.ts\" \"bunx vite --config web/vite.config.ts\"",
+    "build": "bunx vite build --config web/vite.config.ts",
+    "start": "bun run src/server/index.ts",
+    "db:generate": "bunx drizzle-kit generate",
+    "db:migrate": "bunx drizzle-kit migrate"
+  },
+  "dependencies": {
+    "@hono/bun": "^1.0.1",
+    "@pixelic/logger": "npm:@jsr/pixelic__logger@^0.3.0",
+    "@pixelic/web-logger": "npm:@jsr/pixelic__web-logger@^0.0.1",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.19",
+    "uplot": "^1.6.32",
+    "vue": "^3.5.22"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@vitejs/plugin-vue": "^6.0.1",
+    "concurrently": "^10.0.7",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.8"
+  }
+}
