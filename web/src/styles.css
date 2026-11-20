@@ -138,8 +138,45 @@ h1 .radar {
   font-weight: 600;
 }
 
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 1.75rem 0 0;
+}
+
+.link-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.5rem 0.9rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.link-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.link-btn.support {
+  background: var(--evcc-green);
+  color: var(--evcc-navy);
+}
+
 .disclaimer {
-  margin: 2rem 0 0;
+  margin: 1rem 0 0;
   padding: 0.9rem 1rem;
   border-left: 4px solid var(--evcc-orange);
   background: rgba(255, 144, 0, 0.1);

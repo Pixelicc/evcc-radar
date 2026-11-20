@@ -41,10 +41,29 @@
     />
     <TimeSeriesChart title="Energy" :timestamps="timestamps" :series="energySeries" unit="MWh" />
 
+    <div class="footer-links">
+      <a
+        class="link-btn"
+        href="https://github.com/pixelicc/evcc-radar"
+        rel="noopener"
+        target="_blank"
+      >
+        GitHub
+      </a>
+      <a
+        class="link-btn support"
+        href="https://sponsor.evcc.io/"
+        rel="noopener"
+        target="_blank"
+      >
+        Support EVCC
+      </a>
+    </div>
+
     <p class="disclaimer">
       <strong>Disclaimer:</strong> EVCC - Radar is an independent project and is
       <strong>not affiliated with or endorsed by </strong>
-      <a href="https://evcc.io" rel="noopener" target="_blank">EVCC</a>.
+      <a href="https://evcc.io/en" rel="noopener" target="_blank">EVCC</a>.
     </p>
   </div>
 </template>
