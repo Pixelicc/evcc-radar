@@ -41,23 +41,28 @@
     />
     <TimeSeriesChart title="Energy" :timestamps="timestamps" :series="energySeries" unit="MWh" />
 
-    <div class="footer-links">
-      <a
-        class="link-btn"
-        href="https://github.com/pixelicc/evcc-radar"
-        rel="noopener"
-        target="_blank"
-      >
-        GitHub
-      </a>
-      <a
-        class="link-btn support"
-        href="https://sponsor.evcc.io/"
-        rel="noopener"
-        target="_blank"
-      >
-        Support EVCC
-      </a>
+    <div class="footer-bar">
+      <div class="footer-links">
+        <a
+          class="link-btn"
+          href="https://github.com/pixelicc/evcc-radar"
+          rel="noopener"
+          target="_blank"
+        >
+          GitHub
+        </a>
+        <a
+          class="link-btn support"
+          href="https://sponsor.evcc.io/"
+          rel="noopener"
+          target="_blank"
+        >
+          Support EVCC
+        </a>
+      </div>
+      <span v-if="totalSamples != null" class="link-btn datapoints">
+        {{ formatDatapoints(totalSamples) }}
+      </span>
     </div>
 
     <p class="disclaimer">
@@ -86,9 +91,12 @@ const formatUpdated = (timestamp: number | null): string => {
   });
 };
 
+const formatDatapoints = (n: number): string => `Collected ${n.toLocaleString()} Datapoints`;
+
 const range = ref<HistoryRange>("24h");
 const samples = ref<Sample[]>([]);
 const latestTs = ref<number | null>(null);
+const totalSamples = ref<number | null>(null);
 const error = ref<string | null>(null);
 
 const load = async (r: HistoryRange) => {
@@ -104,8 +112,12 @@ const load = async (r: HistoryRange) => {
     const latest = (await latestRes.json()) as LatestResponse;
     samples.value = hist.samples;
     latestTs.value = latest.sample?.timestamp ?? null;
+    totalSamples.value = latest.totalSamples;
     error.value = null;
-    logger.info("App", `loaded range=${r} samples=${hist.samples.length}`);
+    logger.info(
+      "App",
+      `loaded range=${r} samples=${hist.samples.length} total=${latest.totalSamples}`,
+    );
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to load";
     error.value = message;

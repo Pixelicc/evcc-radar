@@ -145,11 +145,24 @@ h1 .radar {
   font-weight: 600;
 }
 
+.footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  margin: 1.75rem 0 0;
+}
+
 .footer-links {
   display: flex;
   flex-wrap: wrap;
   gap: 0.55rem;
-  margin: 1.75rem 0 0;
+}
+
+.link-btn.datapoints {
+  cursor: default;
+  pointer-events: none;
 }
 
 .link-btn {
