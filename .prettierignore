@@ -1,0 +1,8 @@
+node_modules
+dist
+bun.lock
+package.json
+tsconfig.json
+data
+drizzle
+*.md

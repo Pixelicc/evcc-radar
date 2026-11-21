@@ -67,12 +67,7 @@ export const insertSample = (timestamp: number, data: EvccTotal): boolean => {
 };
 
 export const getLatest = (): Sample | null => {
-  const row = db
-    .select()
-    .from(samples)
-    .orderBy(desc(samples.timestamp))
-    .limit(1)
-    .get();
+  const row = db.select().from(samples).orderBy(desc(samples.timestamp)).limit(1).get();
   return row ? rowToSample(row) : null;
 };
 
@@ -82,9 +77,7 @@ export const getTotalSamples = (): number => {
 };
 
 const rangeFilter = (range: HistoryRange) =>
-  range === "all"
-    ? undefined
-    : gte(samples.timestamp, Math.floor(Date.now() / 1000) - RANGE_SEC[range]);
+  range === "all" ? undefined : gte(samples.timestamp, Math.floor(Date.now() / 1000) - RANGE_SEC[range]);
 
 export const getHistory = (range: HistoryRange): Sample[] => {
   const where = rangeFilter(range);
@@ -101,12 +94,7 @@ export const getHistory = (range: HistoryRange): Sample[] => {
   if (!bounds?.n || bounds.minTimestamp == null || bounds.maxTimestamp == null) return [];
 
   if (bounds.n <= MAX_POINTS) {
-    const rows = db
-      .select()
-      .from(samples)
-      .where(where)
-      .orderBy(asc(samples.timestamp))
-      .all();
+    const rows = db.select().from(samples).where(where).orderBy(asc(samples.timestamp)).all();
     return rows.map(rowToSample);
   }
 
@@ -117,18 +105,10 @@ export const getHistory = (range: HistoryRange): Sample[] => {
   const rows = db
     .select({
       timestamp: sql<number>`cast(round(avg(${samples.timestamp})) as integer)`.mapWith(Number),
-      totalClients: sql<number>`cast(round(avg(${samples.totalClients})) as integer)`.mapWith(
-        Number,
-      ),
-      activeClients: sql<number>`cast(round(avg(${samples.activeClients})) as integer)`.mapWith(
-        Number,
-      ),
-      totalInstances: sql<number>`cast(round(avg(${samples.totalInstances})) as integer)`.mapWith(
-        Number,
-      ),
-      activeInstances: sql<number>`cast(round(avg(${samples.activeInstances})) as integer)`.mapWith(
-        Number,
-      ),
+      totalClients: sql<number>`cast(round(avg(${samples.totalClients})) as integer)`.mapWith(Number),
+      activeClients: sql<number>`cast(round(avg(${samples.activeClients})) as integer)`.mapWith(Number),
+      totalInstances: sql<number>`cast(round(avg(${samples.totalInstances})) as integer)`.mapWith(Number),
+      activeInstances: sql<number>`cast(round(avg(${samples.activeInstances})) as integer)`.mapWith(Number),
       chargePower: sql<number>`avg(${samples.chargePower})`.mapWith(Number),
       greenPower: sql<number>`avg(${samples.greenPower})`.mapWith(Number),
       maxChargePower: sql<number>`avg(${samples.maxChargePower})`.mapWith(Number),

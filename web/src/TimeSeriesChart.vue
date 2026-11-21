@@ -29,10 +29,7 @@ const props = defineProps<{
 
 const NARROW_PX = 520;
 
-const formatLocalizedNumber = (
-  value: number | null | undefined,
-  compact = false,
-): string => {
+const formatLocalizedNumber = (value: number | null | undefined, compact = false): string => {
   if (value == null || Number.isNaN(value)) return "—";
   if (compact && Math.abs(value) >= 1_000) {
     return value.toLocaleString(undefined, {
@@ -95,8 +92,7 @@ const snapAllToLatest = (): void => {
   for (const u of livePlots) cursorAtLatest(u);
 };
 
-const isCursorHideSync = (type: string, x: number): boolean =>
-  type === "mousemove" && x < 0;
+const isCursorHideSync = (type: string, x: number): boolean => type === "mousemove" && x < 0;
 
 const rootRef = ref<HTMLDivElement | null>(null);
 let plot: uPlot | null = null;
@@ -148,8 +144,7 @@ const buildPlot = () => {
       size: yAxisSize,
       label: narrow ? undefined : props.unit,
       labelSize: narrow ? 0 : 18,
-      values: (_u: uPlot, splits: number[]) =>
-        splits.map((v) => formatLocalizedNumber(v, narrow)),
+      values: (_u: uPlot, splits: number[]) => splits.map((v) => formatLocalizedNumber(v, narrow)),
     };
   });
 
@@ -178,8 +173,7 @@ const buildPlot = () => {
         ticks: { stroke: rgba(COLORS.navy, 0.2) },
         space: narrow ? 60 : 72,
         size: 48,
-        values: (_u, splits, _axisIdx, _foundSpace, foundIncr) =>
-          formatAxisTimes(splits, foundIncr, spanSec),
+        values: (_u, splits, _axisIdx, _foundSpace, foundIncr) => formatAxisTimes(splits, foundIncr, spanSec),
       },
       ...yAxes,
     ],

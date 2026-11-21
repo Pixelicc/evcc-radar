@@ -13,5 +13,4 @@ export const COLORS = {
 
 export type ColorName = keyof typeof COLORS;
 
-export const rgba = (color: PaletteColor, alpha: number): string =>
-  `rgba(${color.rgb}, ${alpha})`;
+export const rgba = (color: PaletteColor, alpha: number): string => `rgba(${color.rgb}, ${alpha})`;

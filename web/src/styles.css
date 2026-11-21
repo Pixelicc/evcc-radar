@@ -53,8 +53,7 @@ body {
   border: 2px solid var(--ink);
   background:
     linear-gradient(135deg, rgba(15, 221, 65, 0.18) 0%, transparent 42%),
-    linear-gradient(225deg, rgba(255, 144, 0, 0.12) 0%, transparent 40%),
-    var(--surface);
+    linear-gradient(225deg, rgba(255, 144, 0, 0.12) 0%, transparent 40%), var(--surface);
   box-shadow: 6px 6px 0 var(--ink);
 }
 

@@ -4,25 +4,14 @@
       <div>
         <div class="brand">
           <svg class="bolt" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              fill="currentColor"
-              d="M13.2 2.1 4.8 13.4h6.1l-1.5 8.5 9.8-12.8h-6.2l1.2-7z"
-            />
+            <path fill="currentColor" d="M13.2 2.1 4.8 13.4h6.1l-1.5 8.5 9.8-12.8h-6.2l1.2-7z" />
           </svg>
-          <h1>
-            EVCC - <span class="radar">Radar</span>
-          </h1>
+          <h1>EVCC - <span class="radar">Radar</span></h1>
         </div>
         <p class="meta">Updated {{ formatUpdated(latestTs) }}</p>
       </div>
       <div class="ranges" role="group" aria-label="Time range">
-        <button
-          v-for="r in RANGES"
-          :key="r"
-          type="button"
-          :class="{ active: r === range }"
-          @click="range = r"
-        >
+        <button v-for="r in RANGES" :key="r" type="button" :class="{ active: r === range }" @click="range = r">
           {{ r }}
         </button>
       </div>
@@ -33,32 +22,13 @@
     <TimeSeriesChart title="Clients" :timestamps="timestamps" :series="clientsSeries" />
     <TimeSeriesChart title="Instances" :timestamps="timestamps" :series="instancesSeries" />
     <TimeSeriesChart title="Power" :timestamps="timestamps" :series="powerSeries" unit="MW" />
-    <TimeSeriesChart
-      title="Peak power"
-      :timestamps="timestamps"
-      :series="peakPowerSeries"
-      unit="MW"
-    />
+    <TimeSeriesChart title="Peak power" :timestamps="timestamps" :series="peakPowerSeries" unit="MW" />
     <TimeSeriesChart title="Energy" :timestamps="timestamps" :series="energySeries" unit="MWh" />
 
     <div class="footer-bar">
       <div class="footer-links">
-        <a
-          class="link-btn"
-          href="https://github.com/pixelicc/evcc-radar"
-          rel="noopener"
-          target="_blank"
-        >
-          GitHub
-        </a>
-        <a
-          class="link-btn support"
-          href="https://sponsor.evcc.io/"
-          rel="noopener"
-          target="_blank"
-        >
-          Support EVCC
-        </a>
+        <a class="link-btn" href="https://github.com/pixelicc/evcc-radar" rel="noopener" target="_blank"> GitHub </a>
+        <a class="link-btn support" href="https://sponsor.evcc.io/" rel="noopener" target="_blank"> Support EVCC </a>
       </div>
       <span v-if="totalSamples != null" class="link-btn datapoints">
         {{ formatDatapoints(totalSamples) }}
@@ -101,10 +71,7 @@ const error = ref<string | null>(null);
 
 const load = async (r: HistoryRange) => {
   try {
-    const [histRes, latestRes] = await Promise.all([
-      fetch(`/api/history/${r}`),
-      fetch("/api/latest"),
-    ]);
+    const [histRes, latestRes] = await Promise.all([fetch(`/api/history/${r}`), fetch("/api/latest")]);
     if (!histRes.ok || !latestRes.ok) {
       throw new Error("API request failed");
     }
@@ -114,10 +81,7 @@ const load = async (r: HistoryRange) => {
     latestTs.value = latest.sample?.timestamp ?? null;
     totalSamples.value = latest.totalSamples;
     error.value = null;
-    logger.info(
-      "App",
-      `loaded range=${r} samples=${hist.samples.length} total=${latest.totalSamples}`,
-    );
+    logger.info("App", `loaded range=${r} samples=${hist.samples.length} total=${latest.totalSamples}`);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to load";
     error.value = message;
