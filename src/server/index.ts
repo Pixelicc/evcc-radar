@@ -12,9 +12,11 @@ const RANGES = new Set<HistoryRange>(["1h", "24h", "7d", "30d", "1y", "all"]);
 const app = new Hono();
 
 app.get("/api/latest", (c) => {
+  const totalSamples = getTotalSamples();
   return c.json({
     sample: getLatest(),
-    totalSamples: getTotalSamples(),
+    totalSamples,
+    totalSamplesFormatted: totalSamples.toLocaleString("en-US"),
   });
 });
 
