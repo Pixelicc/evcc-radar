@@ -5,7 +5,7 @@ import { asc, count, desc, gte, max, min, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import type { EvccTotal, HistoryRange, Sample } from "../shared/types";
-import { wToKw, whToKwh } from "../shared/units";
+import { wToKw } from "../shared/units";
 import { samples, type SampleRow } from "./schema";
 
 const DB_PATH = join(import.meta.dir, "../../data/evcc-radar.db");
@@ -57,8 +57,8 @@ export const insertSample = (timestamp: number, data: EvccTotal): boolean => {
       greenPower: wToKw(data.greenPower),
       maxChargePower: wToKw(data.maxChargePower),
       maxGreenPower: wToKw(data.maxGreenPower),
-      chargeEnergy: whToKwh(data.chargeEnergy),
-      greenEnergy: whToKwh(data.greenEnergy),
+      chargeEnergy: data.chargeEnergy,
+      greenEnergy: data.greenEnergy,
     })
     .onConflictDoNothing()
     .returning({ timestamp: samples.timestamp })

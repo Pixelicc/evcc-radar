@@ -8,6 +8,13 @@
       "when": 1795205585610,
       "tag": "0000_samples",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795300000000,
+      "tag": "0001_fix_energy_kwh",
+      "breakpoints": true
     }
   ]
 }

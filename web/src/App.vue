@@ -23,7 +23,7 @@
     <TimeSeriesChart title="Instances" :timestamps="timestamps" :series="instancesSeries" />
     <TimeSeriesChart title="Power" :timestamps="timestamps" :series="powerSeries" unit="MW" />
     <TimeSeriesChart title="Peak power" :timestamps="timestamps" :series="peakPowerSeries" unit="MW" />
-    <TimeSeriesChart title="Energy" :timestamps="timestamps" :series="energySeries" unit="MWh" />
+    <TimeSeriesChart title="Energy" :timestamps="timestamps" :series="energySeries" unit="GWh" />
 
     <div class="footer-bar">
       <div class="footer-links">
@@ -46,7 +46,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from "vue";
 import type { HistoryRange, HistoryResponse, LatestResponse, Sample } from "../../src/shared/types";
-import { kwToMw, kwhToMwh } from "../../src/shared/units";
+import { kwToMw, kwhToGwh } from "../../src/shared/units";
 import { COLORS } from "./colors";
 import { logger } from "./logger";
 import TimeSeriesChart, { type SeriesDef } from "./TimeSeriesChart.vue";
@@ -163,12 +163,12 @@ const energySeries = computed((): SeriesDef[] => [
   {
     label: "Charge energy",
     color: COLORS.darkGreen,
-    values: samples.value.map((s) => kwhToMwh(s.chargeEnergy)),
+    values: samples.value.map((s) => kwhToGwh(s.chargeEnergy)),
   },
   {
     label: "Green energy",
     color: COLORS.green,
-    values: samples.value.map((s) => kwhToMwh(s.greenEnergy)),
+    values: samples.value.map((s) => kwhToGwh(s.greenEnergy)),
   },
 ]);
 </script>
