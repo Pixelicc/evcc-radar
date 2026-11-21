@@ -9,8 +9,21 @@
           <h1>EVCC - <span class="radar">Radar</span></h1>
         </div>
         <p class="meta">Updated {{ formatUpdated(latestTs) }}</p>
+        <div class="panels" role="tablist" aria-label="Views">
+          <button
+            v-for="panelOption in PANELS"
+            :key="panelOption.id"
+            type="button"
+            role="tab"
+            :aria-selected="panel === panelOption.id"
+            :class="{ active: panel === panelOption.id }"
+            @click="setPanel(panelOption.id)"
+          >
+            {{ panelOption.label }}
+          </button>
+        </div>
       </div>
-      <div class="ranges" role="group" aria-label="Time range">
+      <div v-if="panel === 'overview'" class="ranges" role="group" aria-label="Time range">
         <button v-for="r in RANGES" :key="r" type="button" :class="{ active: r === range }" @click="range = r">
           {{ r }}
         </button>
@@ -19,11 +32,15 @@
 
     <p v-if="error" class="error">{{ error }}</p>
 
-    <TimeSeriesChart title="Clients" :timestamps="timestamps" :series="clientsSeries" />
-    <TimeSeriesChart title="Instances" :timestamps="timestamps" :series="instancesSeries" />
-    <TimeSeriesChart title="Power" :timestamps="timestamps" :series="powerSeries" unit="MW" />
-    <TimeSeriesChart title="Peak power" :timestamps="timestamps" :series="peakPowerSeries" unit="MW" />
-    <TimeSeriesChart title="Energy" :timestamps="timestamps" :series="energySeries" unit="GWh" />
+    <template v-if="panel === 'overview'">
+      <TimeSeriesChart title="Clients" :timestamps="timestamps" :series="clientsSeries" />
+      <TimeSeriesChart title="Instances" :timestamps="timestamps" :series="instancesSeries" />
+      <TimeSeriesChart title="Power" :timestamps="timestamps" :series="powerSeries" unit="MW" />
+      <TimeSeriesChart title="Peak power" :timestamps="timestamps" :series="peakPowerSeries" unit="MW" />
+      <TimeSeriesChart title="Energy" :timestamps="timestamps" :series="energySeries" unit="GWh" />
+    </template>
+
+    <PatternsPanel v-else :patterns="patterns" />
 
     <div class="footer-bar">
       <div class="footer-links">
@@ -44,14 +61,23 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from "vue";
-import type { HistoryRange, HistoryResponse, LatestResponse, Sample } from "../../src/shared/types";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import type { HistoryRange, HistoryResponse, LatestResponse, PatternsResponse, Sample } from "../../src/shared/types";
 import { kwToMw, kwhToGwh } from "../../src/shared/units";
 import { COLORS } from "./colors";
 import { logger } from "./logger";
+import PatternsPanel from "./PatternsPanel.vue";
 import TimeSeriesChart, { type SeriesDef } from "./TimeSeriesChart.vue";
 
+type PanelId = "overview" | "patterns";
+
 const RANGES: HistoryRange[] = ["1h", "24h", "7d", "30d", "1y", "all"];
+const PANELS: { id: PanelId; label: string }[] = [
+  { id: "overview", label: "Overview" },
+  { id: "patterns", label: "Patterns" },
+];
+
+const panelFromHash = (): PanelId => (window.location.hash === "#patterns" ? "patterns" : "overview");
 
 const formatUpdated = (timestamp: number | null): string => {
   if (!timestamp) return "waiting for first sample";
@@ -63,21 +89,41 @@ const formatUpdated = (timestamp: number | null): string => {
 
 const formatDatapoints = (n: number): string => `Collected ${n.toLocaleString()} Datapoints`;
 
+const panel = ref<PanelId>(panelFromHash());
 const range = ref<HistoryRange>("24h");
 const samples = ref<Sample[]>([]);
+const patterns = ref<PatternsResponse | null>(null);
 const latestTs = ref<number | null>(null);
 const totalSamples = ref<number | null>(null);
 const error = ref<string | null>(null);
 
+const setPanel = (next: PanelId) => {
+  panel.value = next;
+  const hash = next === "patterns" ? "#patterns" : "";
+  if (window.location.hash !== hash) {
+    history.replaceState(null, "", `${window.location.pathname}${window.location.search}${hash}`);
+  }
+};
+
+const onHashChange = () => {
+  panel.value = panelFromHash();
+};
+
 const load = async (r: HistoryRange) => {
   try {
-    const [histRes, latestRes] = await Promise.all([fetch(`/api/history/${r}`), fetch("/api/latest")]);
-    if (!histRes.ok || !latestRes.ok) {
+    const [histRes, latestRes, patternsRes] = await Promise.all([
+      fetch(`/api/history/${r}`),
+      fetch("/api/latest"),
+      fetch("/api/patterns/all"),
+    ]);
+    if (!histRes.ok || !latestRes.ok || !patternsRes.ok) {
       throw new Error("API request failed");
     }
     const hist = (await histRes.json()) as HistoryResponse;
     const latest = (await latestRes.json()) as LatestResponse;
+    const nextPatterns = (await patternsRes.json()) as PatternsResponse;
     samples.value = hist.samples;
+    patterns.value = nextPatterns;
     latestTs.value = latest.sample?.timestamp ?? null;
     totalSamples.value = latest.totalSamples;
     error.value = null;
@@ -101,7 +147,12 @@ watch(
   { immediate: true },
 );
 
+onMounted(() => {
+  window.addEventListener("hashchange", onHashChange);
+});
+
 onUnmounted(() => {
+  window.removeEventListener("hashchange", onHashChange);
   if (pollId) clearInterval(pollId);
 });
 

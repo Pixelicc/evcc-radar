@@ -37,3 +37,37 @@ export type HistoryResponse = {
   range: HistoryRange;
   samples: Sample[];
 };
+
+export type PatternCell = {
+  weekday: number;
+  hour: number;
+  sampleCount: number;
+  avgChargePower: number | null;
+  avgGreenPower: number | null;
+};
+
+export type PatternHour = {
+  hour: number;
+  sampleCount: number;
+  avgChargePower: number | null;
+  avgGreenPower: number | null;
+};
+
+export type PatternSlot = {
+  weekday: number;
+  hour: number;
+};
+
+export type PatternInsights = {
+  peakCell: PatternSlot | null;
+  quietCell: PatternSlot | null;
+  avgGreenShare: number | null;
+};
+
+export type PatternsResponse = {
+  range: HistoryRange;
+  timezone: "Europe/Berlin";
+  cells: PatternCell[];
+  hours: PatternHour[];
+  insights: PatternInsights;
+};

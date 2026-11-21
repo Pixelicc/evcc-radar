@@ -18,3 +18,4 @@ Not affiliated with or endorsed by EVCC.
 | --- | --- |
 | `GET /api/latest` | Latest sample and `totalSamples` |
 | `GET /api/history/:range` | History for `1h`, `24h`, `7d`, `30d`, `1y`, or `all` |
+| `GET /api/patterns/:range` | Weekday×hour heatmap cells, typical-day hour averages, and insights (Europe/Berlin). Dashboard always uses `all` |

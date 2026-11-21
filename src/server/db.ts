@@ -4,7 +4,15 @@ import { Database } from "bun:sqlite";
 import { asc, count, desc, gte, max, min, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
-import type { EvccTotal, HistoryRange, Sample } from "../shared/types";
+import type {
+  EvccTotal,
+  HistoryRange,
+  PatternCell,
+  PatternHour,
+  PatternInsights,
+  PatternsResponse,
+  Sample,
+} from "../shared/types";
 import { wToKw } from "../shared/units";
 import { samples, type SampleRow } from "./schema";
 
@@ -123,6 +131,148 @@ export const getHistory = (range: HistoryRange): Sample[] => {
     .all();
 
   return rows;
+};
+
+const PATTERN_TIMEZONE = "Europe/Berlin" as const;
+
+type PatternAccumulator = {
+  sampleCount: number;
+  chargeSum: number;
+  greenSum: number;
+};
+
+const berlinParts = (timestamp: number): { weekday: number; hour: number } => {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: PATTERN_TIMEZONE,
+    weekday: "short",
+    hour: "numeric",
+    hourCycle: "h23",
+  }).formatToParts(new Date(timestamp * 1000));
+
+  const weekdayLabel = parts.find((p) => p.type === "weekday")?.value;
+  const hourRaw = parts.find((p) => p.type === "hour")?.value;
+  const weekdayMap: Record<string, number> = {
+    Mon: 0,
+    Tue: 1,
+    Wed: 2,
+    Thu: 3,
+    Fri: 4,
+    Sat: 5,
+    Sun: 6,
+  };
+  const weekday = weekdayLabel != null ? weekdayMap[weekdayLabel] : undefined;
+  const hour = hourRaw != null ? Number(hourRaw) : NaN;
+  if (weekday == null || !Number.isFinite(hour)) {
+    throw new Error(`Failed to resolve Berlin time parts for timestamp=${timestamp}`);
+  }
+  return { weekday, hour };
+};
+
+const finishAverage = (acc: PatternAccumulator): { avgChargePower: number | null; avgGreenPower: number | null } => {
+  if (acc.sampleCount === 0) return { avgChargePower: null, avgGreenPower: null };
+  return {
+    avgChargePower: acc.chargeSum / acc.sampleCount,
+    avgGreenPower: acc.greenSum / acc.sampleCount,
+  };
+};
+
+export const getPatterns = (range: HistoryRange): PatternsResponse => {
+  const where = rangeFilter(range);
+  const rows = db
+    .select({
+      timestamp: samples.timestamp,
+      chargePower: samples.chargePower,
+      greenPower: samples.greenPower,
+    })
+    .from(samples)
+    .where(where)
+    .all();
+
+  const cellAcc = new Map<string, PatternAccumulator>();
+  const hourAcc = Array.from({ length: 24 }, (): PatternAccumulator => ({
+    sampleCount: 0,
+    chargeSum: 0,
+    greenSum: 0,
+  }));
+  let greenShareSum = 0;
+  let greenShareCount = 0;
+
+  for (const row of rows) {
+    const { weekday, hour } = berlinParts(row.timestamp);
+    const key = `${weekday}:${hour}`;
+    let cell = cellAcc.get(key);
+    if (!cell) {
+      cell = { sampleCount: 0, chargeSum: 0, greenSum: 0 };
+      cellAcc.set(key, cell);
+    }
+    cell.sampleCount += 1;
+    cell.chargeSum += row.chargePower;
+    cell.greenSum += row.greenPower;
+
+    const hourBucket = hourAcc[hour]!;
+    hourBucket.sampleCount += 1;
+    hourBucket.chargeSum += row.chargePower;
+    hourBucket.greenSum += row.greenPower;
+
+    if (row.chargePower > 0) {
+      greenShareSum += row.greenPower / row.chargePower;
+      greenShareCount += 1;
+    }
+  }
+
+  const cells: PatternCell[] = [];
+  for (let weekday = 0; weekday < 7; weekday++) {
+    for (let hour = 0; hour < 24; hour++) {
+      const acc = cellAcc.get(`${weekday}:${hour}`) ?? { sampleCount: 0, chargeSum: 0, greenSum: 0 };
+      const averages = finishAverage(acc);
+      cells.push({
+        weekday,
+        hour,
+        sampleCount: acc.sampleCount,
+        avgChargePower: averages.avgChargePower,
+        avgGreenPower: averages.avgGreenPower,
+      });
+    }
+  }
+
+  const hours: PatternHour[] = hourAcc.map((acc, hour) => {
+    const averages = finishAverage(acc);
+    return {
+      hour,
+      sampleCount: acc.sampleCount,
+      avgChargePower: averages.avgChargePower,
+      avgGreenPower: averages.avgGreenPower,
+    };
+  });
+
+  let peakCell: PatternInsights["peakCell"] = null;
+  let quietCell: PatternInsights["quietCell"] = null;
+  let peakPower = -Infinity;
+  let quietPower = Infinity;
+
+  for (const cell of cells) {
+    if (cell.avgChargePower == null) continue;
+    if (cell.avgChargePower > peakPower) {
+      peakPower = cell.avgChargePower;
+      peakCell = { weekday: cell.weekday, hour: cell.hour };
+    }
+    if (cell.avgChargePower < quietPower) {
+      quietPower = cell.avgChargePower;
+      quietCell = { weekday: cell.weekday, hour: cell.hour };
+    }
+  }
+
+  return {
+    range,
+    timezone: PATTERN_TIMEZONE,
+    cells,
+    hours,
+    insights: {
+      peakCell,
+      quietCell,
+      avgGreenShare: greenShareCount > 0 ? greenShareSum / greenShareCount : null,
+    },
+  };
 };
 
 export const closeDb = (): void => {

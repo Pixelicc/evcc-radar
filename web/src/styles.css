@@ -90,12 +90,18 @@ h1 .radar {
   font-weight: 500;
 }
 
+.panels,
 .ranges {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
 }
 
+.panels {
+  margin-top: 0.85rem;
+}
+
+.panels button,
 .ranges button {
   appearance: none;
   border: 2px solid var(--ink);
@@ -114,11 +120,13 @@ h1 .radar {
     box-shadow 0.12s ease;
 }
 
+.panels button:hover,
 .ranges button:hover {
   transform: translate(-1px, -1px);
   box-shadow: 3px 3px 0 var(--ink);
 }
 
+.panels button.active,
 .ranges button.active {
   background: var(--evcc-green);
   color: var(--evcc-navy);
@@ -131,6 +139,151 @@ h1 .radar {
   border: 2px solid var(--ink);
   background: var(--surface);
   box-shadow: 4px 4px 0 rgba(28, 36, 69, 0.12);
+}
+
+.chart h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.patterns-subtitle {
+  margin: 0.35rem 0 0.85rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.pattern-insights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.pattern-insight {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.65rem 0.75rem;
+  border: 2px solid var(--ink);
+  background: var(--surface-soft);
+}
+
+.pattern-insight-label {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pattern-insight-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.heatmap-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.2rem 0.2rem 0.35rem;
+}
+
+.heatmap {
+  display: grid;
+  grid-template-columns: 2.4rem repeat(24, minmax(0.7rem, 1fr));
+  gap: 0.18rem;
+  min-width: 36rem;
+  align-items: center;
+}
+
+.heatmap-corner {
+  min-height: 1rem;
+}
+
+.heatmap-hour,
+.heatmap-day {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1;
+}
+
+.heatmap-day {
+  text-align: left;
+}
+
+.heatmap-cell {
+  appearance: none;
+  width: 100%;
+  aspect-ratio: 1;
+  min-height: 0.7rem;
+  border: 1px solid rgba(28, 36, 69, 0.12);
+  padding: 0;
+  cursor: crosshair;
+}
+
+.heatmap-cell.empty {
+  border-style: dashed;
+}
+
+.heatmap-cell.hovered,
+.heatmap-cell:hover,
+.heatmap-cell:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+  z-index: 1;
+}
+
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.heatmap-legend-bar {
+  flex: 1;
+  height: 0.55rem;
+  border: 1px solid rgba(28, 36, 69, 0.18);
+  background: linear-gradient(90deg, rgba(15, 221, 65, 0.22), rgba(15, 221, 65, 1));
+}
+
+.heatmap-tooltip {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  max-width: 16rem;
+  padding: 0.55rem 0.7rem;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+  box-shadow: 3px 3px 0 var(--ink);
+  pointer-events: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.heatmap-tooltip strong {
+  font-weight: 700;
+}
+
+.heatmap-tooltip span {
+  color: var(--muted);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.patterns-heatmap {
+  overflow: visible;
 }
 
 .empty,
@@ -268,20 +421,35 @@ h1 .radar {
     font-size: clamp(1.35rem, 6.2vw, 1.7rem);
   }
 
+  .panels,
   .ranges {
     width: 100%;
   }
 
+  .panels button,
   .ranges button {
     flex: 1 1 calc(33.333% - 0.4rem);
     min-height: 2.5rem;
     padding: 0.5rem 0.4rem;
   }
 
+  .panels button {
+    flex: 1 1 calc(50% - 0.4rem);
+  }
+
   .chart {
     margin-bottom: 1rem;
     padding: 0.7rem 0.55rem 0.5rem;
     overflow: hidden;
+  }
+
+  .pattern-insights {
+    grid-template-columns: 1fr;
+  }
+
+  .heatmap {
+    min-width: 32rem;
+    grid-template-columns: 2.1rem repeat(24, minmax(0.55rem, 1fr));
   }
 
   .u-legend {

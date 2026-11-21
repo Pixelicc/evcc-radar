@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { serveStatic } from "@hono/bun";
 import { join } from "node:path";
 import type { HistoryRange } from "../shared/types";
-import { closeDb, getHistory, getLatest, getTotalSamples } from "./db";
+import { closeDb, getHistory, getLatest, getPatterns, getTotalSamples } from "./db";
 import { logger } from "./logger";
 import { startPoller } from "./poller";
 
@@ -25,6 +25,12 @@ app.get("/api/history/:range", (c) => {
   const range: HistoryRange = RANGES.has(raw) ? raw : "24h";
   const samples = getHistory(range);
   return c.json({ range, samples });
+});
+
+app.get("/api/patterns/:range", (c) => {
+  const raw = c.req.param("range") as HistoryRange;
+  const range: HistoryRange = RANGES.has(raw) ? raw : "24h";
+  return c.json(getPatterns(range));
 });
 
 app.get("/api/health", (c) => c.json({ ok: true }));

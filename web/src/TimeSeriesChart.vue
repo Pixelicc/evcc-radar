@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import uPlot, { type AlignedData, type Options } from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { COLORS, rgba, type PaletteColor } from "./colors";
@@ -99,6 +99,7 @@ let plot: uPlot | null = null;
 let resizeObserver: ResizeObserver | null = null;
 let onLeave: (() => void) | null = null;
 let lastNarrow = false;
+let mounted = false;
 
 const destroyPlot = () => {
   if (plot && onLeave) {
@@ -112,10 +113,12 @@ const destroyPlot = () => {
   plot = null;
 };
 
-const buildPlot = () => {
+const buildPlot = async () => {
   destroyPlot();
+  if (!mounted || props.timestamps.length === 0) return;
+  await nextTick();
   const el = rootRef.value;
-  if (!el || props.timestamps.length === 0) return;
+  if (!el) return;
 
   const width = el.clientWidth || 640;
   const narrow = width < NARROW_PX;
@@ -211,7 +214,7 @@ const buildPlot = () => {
     if (!rootRef.value || !plot) return;
     const nextWidth = rootRef.value.clientWidth;
     if (nextWidth < NARROW_PX !== lastNarrow) {
-      buildPlot();
+      void buildPlot();
       return;
     }
     plot.setSize({
@@ -223,11 +226,21 @@ const buildPlot = () => {
   resizeObserver.observe(el);
 };
 
+onMounted(() => {
+  mounted = true;
+  void buildPlot();
+});
+
 watch(
   () => [props.title, props.timestamps, props.series, props.unit] as const,
-  () => buildPlot(),
-  { flush: "post", deep: true, immediate: true },
+  () => {
+    void buildPlot();
+  },
+  { deep: true },
 );
 
-onBeforeUnmount(destroyPlot);
+onBeforeUnmount(() => {
+  mounted = false;
+  destroyPlot();
+});
 </script>
