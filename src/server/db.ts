@@ -76,6 +76,11 @@ export const getLatest = (): Sample | null => {
   return row ? rowToSample(row) : null;
 };
 
+export const getTotalSamples = (): number => {
+  const row = db.select({ n: count() }).from(samples).get();
+  return row?.n ?? 0;
+};
+
 const rangeFilter = (range: HistoryRange) =>
   range === "all"
     ? undefined

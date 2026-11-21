@@ -70,7 +70,7 @@
 
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from "vue";
-import type { HistoryRange, HistoryResponse, Sample } from "../../src/shared/types";
+import type { HistoryRange, HistoryResponse, LatestResponse, Sample } from "../../src/shared/types";
 import { kwToMw, kwhToMwh } from "../../src/shared/units";
 import { COLORS } from "./colors";
 import { logger } from "./logger";
@@ -101,7 +101,7 @@ const load = async (r: HistoryRange) => {
       throw new Error("API request failed");
     }
     const hist = (await histRes.json()) as HistoryResponse;
-    const latest = (await latestRes.json()) as { sample: Sample | null };
+    const latest = (await latestRes.json()) as LatestResponse;
     samples.value = hist.samples;
     latestTs.value = latest.sample?.timestamp ?? null;
     error.value = null;

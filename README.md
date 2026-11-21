@@ -14,5 +14,5 @@ Not affiliated with or endorsed by EVCC.
 
 | Endpoint | Description |
 | --- | --- |
-| `GET /api/latest` | Latest sample |
+| `GET /api/latest` | Latest sample and total sample count |
 | `GET /api/history/:range` | History for `1h`, `24h`, `7d`, `30d`, `1y`, or `all` |

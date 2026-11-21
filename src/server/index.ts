@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { serveStatic } from "@hono/bun";
 import { join } from "node:path";
 import type { HistoryRange } from "../shared/types";
-import { closeDb, getHistory, getLatest } from "./db";
+import { closeDb, getHistory, getLatest, getTotalSamples } from "./db";
 import { logger } from "./logger";
 import { startPoller } from "./poller";
 
@@ -12,9 +12,10 @@ const RANGES = new Set<HistoryRange>(["1h", "24h", "7d", "30d", "1y", "all"]);
 const app = new Hono();
 
 app.get("/api/latest", (c) => {
-  const latest = getLatest();
-  if (!latest) return c.json({ sample: null });
-  return c.json({ sample: latest });
+  return c.json({
+    sample: getLatest(),
+    totalSamples: getTotalSamples(),
+  });
 });
 
 app.get("/api/history/:range", (c) => {
