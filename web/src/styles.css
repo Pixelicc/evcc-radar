@@ -20,9 +20,14 @@
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
+  overflow-x: clip;
   background:
     radial-gradient(900px 420px at 8% -5%, rgba(15, 221, 65, 0.28) 0%, transparent 55%),
     radial-gradient(700px 380px at 95% 5%, rgba(255, 144, 0, 0.18) 0%, transparent 50%),
@@ -88,6 +93,7 @@ h1 .radar {
 
 .ranges {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.4rem;
 }
 
@@ -101,6 +107,7 @@ h1 .radar {
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
+  touch-action: manipulation;
   transition:
     background 0.15s ease,
     color 0.15s ease,
@@ -205,14 +212,75 @@ h1 .radar {
   font-family: inherit;
 }
 
-.u-legend {
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
 .u-title {
   font-size: 1rem !important;
   font-weight: 700 !important;
   color: var(--ink) !important;
   letter-spacing: -0.02em;
+}
+
+.u-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.u-legend tr {
+  display: contents;
+}
+
+.u-legend .u-series {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 1rem 0.85rem 2.25rem;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+    padding: 1rem;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  h1 {
+    font-size: clamp(1.35rem, 6.2vw, 1.7rem);
+  }
+
+  .ranges {
+    width: 100%;
+  }
+
+  .ranges button {
+    flex: 1 1 calc(33.333% - 0.4rem);
+    min-height: 2.5rem;
+    padding: 0.5rem 0.4rem;
+  }
+
+  .chart {
+    margin-bottom: 1rem;
+    padding: 0.7rem 0.55rem 0.5rem;
+    overflow: hidden;
+  }
+
+  .u-legend {
+    font-size: 0.75rem;
+  }
+
+  .link-btn {
+    min-height: 2.5rem;
+  }
+
+  .disclaimer {
+    font-size: 0.75rem;
+  }
 }

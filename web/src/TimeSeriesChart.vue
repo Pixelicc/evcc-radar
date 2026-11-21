@@ -27,38 +27,57 @@ const props = defineProps<{
   unit?: string;
 }>();
 
-const formatLocalizedNumber = (value: number | null | undefined): string => {
+const NARROW_PX = 520;
+
+const formatLocalizedNumber = (
+  value: number | null | undefined,
+  compact = false,
+): string => {
   if (value == null || Number.isNaN(value)) return "—";
+  if (compact && Math.abs(value) >= 1_000) {
+    return value.toLocaleString(undefined, {
+      notation: "compact",
+      maximumFractionDigits: 1,
+    });
+  }
   return value.toLocaleString(undefined, { maximumFractionDigits: 2 });
 };
 
-const formatLocalizedTime = (tsSec: number, incrSec: number, spanSec: number): string => {
-  const d = new Date(tsSec * 1000);
+const formatAxisTimes = (splits: number[], incrSec: number, spanSec: number): string[] => {
   const multiDay = spanSec >= 86_400;
   const longRange = spanSec >= 7 * 86_400;
+  let previousDayKey = "";
 
-  // Date only long range.
-  if (incrSec >= 86_400 || (longRange && incrSec >= 12 * 3_600)) {
-    return d.toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  }
+  return splits.map((tsSec) => {
+    const d = new Date(tsSec * 1000);
 
-  if (multiDay || incrSec >= 3_600) {
-    return d.toLocaleString(undefined, {
-      month: "short",
-      day: "numeric",
+    if (incrSec >= 86_400 || (longRange && incrSec >= 12 * 3_600)) {
+      return d.toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    }
+
+    const time = d.toLocaleTimeString(undefined, {
       hour: "numeric",
       minute: "2-digit",
     });
-  }
+    if (!(multiDay || incrSec >= 3_600)) return time;
 
-  return d.toLocaleTimeString(undefined, {
-    hour: "numeric",
-    minute: "2-digit",
+    const dayKey = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    const showDate = dayKey !== previousDayKey;
+    previousDayKey = dayKey;
+    if (!showDate) return time;
+
+    const date = d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    return `${date}\n${time}`;
   });
+};
+
+const formatLegendTime = (tsSec: number, spanSec: number): string => {
+  const [label] = formatAxisTimes([tsSec], 1, spanSec);
+  return (label ?? "—").replace("\n", ", ");
 };
 
 const livePlots = new Set<uPlot>();
@@ -83,6 +102,7 @@ const rootRef = ref<HTMLDivElement | null>(null);
 let plot: uPlot | null = null;
 let resizeObserver: ResizeObserver | null = null;
 let onLeave: (() => void) | null = null;
+let lastNarrow = false;
 
 const destroyPlot = () => {
   if (plot && onLeave) {
@@ -101,10 +121,16 @@ const buildPlot = () => {
   const el = rootRef.value;
   if (!el || props.timestamps.length === 0) return;
 
+  const width = el.clientWidth || 640;
+  const narrow = width < NARROW_PX;
+  lastNarrow = narrow;
+
   const xs = props.timestamps;
   const spanSec = xs.length >= 2 ? xs[xs.length - 1]! - xs[0]! : 0;
   const data: AlignedData = [xs, ...props.series.map((s) => s.values)];
   const dualY = props.series.length >= 2;
+  const yAxisSize = narrow ? (dualY ? 40 : 44) : 56;
+  const height = narrow ? 210 : 240;
 
   const yAxes = props.series.map((s, i) => {
     const scale = `y${i}`;
@@ -119,16 +145,18 @@ const buildPlot = () => {
         width: 1,
       },
       ticks: { stroke: rgba(s.color, 0.45) },
-      size: 56,
-      label: props.unit,
-      values: (_u: uPlot, splits: number[]) => splits.map((v) => formatLocalizedNumber(v)),
+      size: yAxisSize,
+      label: narrow ? undefined : props.unit,
+      labelSize: narrow ? 0 : 18,
+      values: (_u: uPlot, splits: number[]) =>
+        splits.map((v) => formatLocalizedNumber(v, narrow)),
     };
   });
 
   const opts: Options = {
-    width: el.clientWidth || 640,
-    height: 230,
-    title: props.title,
+    width,
+    height,
+    title: narrow && props.unit ? `${props.title} (${props.unit})` : props.title,
     cursor: {
       show: true,
       sync: {
@@ -148,14 +176,16 @@ const buildPlot = () => {
         stroke: COLORS.navy.hex,
         grid: { stroke: rgba(COLORS.navy, 0.1), width: 1 },
         ticks: { stroke: rgba(COLORS.navy, 0.2) },
+        space: narrow ? 60 : 72,
+        size: 48,
         values: (_u, splits, _axisIdx, _foundSpace, foundIncr) =>
-          splits.map((v) => formatLocalizedTime(v, foundIncr, spanSec)),
+          formatAxisTimes(splits, foundIncr, spanSec),
       },
       ...yAxes,
     ],
     series: [
       {
-        value: (_u, raw) => (raw == null ? "—" : formatLocalizedTime(raw, 1, spanSec)),
+        value: (_u, raw) => (raw == null ? "—" : formatLegendTime(raw, spanSec)),
       },
       ...props.series.map((s, i) => ({
         label: s.label,
@@ -185,9 +215,14 @@ const buildPlot = () => {
 
   resizeObserver = new ResizeObserver(() => {
     if (!rootRef.value || !plot) return;
+    const nextWidth = rootRef.value.clientWidth;
+    if (nextWidth < NARROW_PX !== lastNarrow) {
+      buildPlot();
+      return;
+    }
     plot.setSize({
-      width: rootRef.value.clientWidth,
-      height: 230,
+      width: nextWidth,
+      height: nextWidth < NARROW_PX ? 210 : 240,
     });
     snapAllToLatest();
   });
