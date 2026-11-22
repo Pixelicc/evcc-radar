@@ -39,7 +39,12 @@ defineProps<{
   patterns: PatternsResponse | null;
 }>();
 
-const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+const WEEKDAY_LABELS = Array.from({ length: 7 }, (_, i) =>
+  new Date(Date.UTC(1970, 0, 5 + i)).toLocaleDateString(undefined, {
+    weekday: "long",
+    timeZone: "UTC",
+  }),
+);
 
 const formatSlot = (slot: PatternSlot | null): string => {
   if (!slot) return "—";

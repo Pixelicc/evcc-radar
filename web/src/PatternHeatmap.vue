@@ -65,15 +65,13 @@ type HeatmapHover = {
   detail: string;
 };
 
-const WEEKDAYS = [
-  { index: 0, label: "Mon" },
-  { index: 1, label: "Tue" },
-  { index: 2, label: "Wed" },
-  { index: 3, label: "Thu" },
-  { index: 4, label: "Fri" },
-  { index: 5, label: "Sat" },
-  { index: 6, label: "Sun" },
-] as const;
+const WEEKDAYS = Array.from({ length: 7 }, (_, i) => ({
+  index: i,
+  label: new Date(Date.UTC(1970, 0, 5 + i)).toLocaleDateString(undefined, {
+    weekday: "short",
+    timeZone: "UTC",
+  }),
+}));
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const WEEKDAY_NAMES = WEEKDAYS.map((d) => d.label);
