@@ -36,7 +36,7 @@ const RANGE_SEC: Record<Exclude<HistoryRange, "all">, number> = {
   "1y": 365 * 24 * 60 * 60,
 };
 
-const MAX_POINTS = 1000;
+const MAX_POINTS = 1440;
 
 const rowToSample = (row: SampleRow): Sample => ({
   timestamp: row.timestamp,
