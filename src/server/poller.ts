@@ -37,10 +37,7 @@ export async function poll(): Promise<boolean> {
     const timestamp = Math.floor(Date.now() / 1000);
     const inserted = insertSample(timestamp, data);
     if (inserted) {
-      logger.info(
-        "Poller",
-        `chargePower=${(data.chargePower / 1000).toFixed(1)} kW (Stored)`,
-      );
+      logger.info("Poller", `chargePower=${(data.chargePower / 1000).toFixed(1)} kW (Stored)`);
     }
     return inserted;
   } catch (err) {
