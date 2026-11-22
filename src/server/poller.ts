@@ -31,7 +31,7 @@ export async function poll(): Promise<boolean> {
     }
     const data: unknown = await res.json();
     if (!isEvccTotal(data)) {
-      logger.error("Poller", "unexpected payload shape");
+      logger.error("Poller", "Unexpected payload shape");
       return false;
     }
     const timestamp = Math.floor(Date.now() / 1000);
@@ -39,12 +39,12 @@ export async function poll(): Promise<boolean> {
     if (inserted) {
       logger.info(
         "Poller",
-        `sample ${new Date(timestamp * 1000).toISOString()} chargePower=${(data.chargePower / 1000).toFixed(1)} kW (stored)`,
+        `chargePower=${(data.chargePower / 1000).toFixed(1)} kW (Stored)`,
       );
     }
     return inserted;
   } catch (err) {
-    logger.error("Poller", `fetch failed: ${err instanceof Error ? err.message : String(err)}`);
+    logger.error("Poller", `Fetch failed: ${err instanceof Error ? err.message : String(err)}`);
     return false;
   }
 }

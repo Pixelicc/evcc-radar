@@ -127,11 +127,11 @@ const load = async (r: HistoryRange) => {
     latestTs.value = latest.sample?.timestamp ?? null;
     totalSamples.value = latest.totalSamples;
     error.value = null;
-    logger.info("App", `loaded range=${r} samples=${hist.samples.length} total=${latest.totalSamples}`);
+    logger.info("App", `Range=${r} Samples=${hist.samples.length} Total=${latest.totalSamples} (Loaded)`);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to load";
     error.value = message;
-    logger.error("App", message);
+    logger.error("App", `Failed to load: ${message}`);
   }
 };
 
