@@ -2,7 +2,7 @@
   <div class="patterns-panel">
     <section class="chart patterns-section">
       <h2>Charging patterns</h2>
-      <p class="patterns-subtitle">Typical load shape from all samples · Timezone: Europe/Berlin</p>
+      <p class="patterns-subtitle">Typical load shape from all gathered samples · Timezone: Europe/Berlin</p>
       <div v-if="patterns" class="pattern-insights">
         <div class="pattern-insight">
           <span class="pattern-insight-label">Peak</span>
