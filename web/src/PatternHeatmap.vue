@@ -1,7 +1,7 @@
 <template>
   <section class="chart patterns-heatmap">
     <h2>Charge power by weekday</h2>
-    <p class="patterns-subtitle">Average MW · Hours in timezone {{ timezone }}</p>
+    <p class="patterns-subtitle">Average MW · Timezone: {{ timezone }}</p>
 
     <template v-if="!hasData">
       <p class="empty">No pattern data yet — polling every 60s.</p>

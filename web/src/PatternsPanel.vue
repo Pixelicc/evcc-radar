@@ -23,7 +23,7 @@
     <PatternHeatmap v-if="patterns" :cells="patterns.cells" :timezone="patterns.timezone" />
     <HourlyPatternChart
       v-if="patterns"
-      :title="`Typical day (${patterns.timezone})`"
+      :title="`Typical day (Timezone: ${patterns.timezone})`"
       :hours="patterns.hours"
       unit="MW"
     />
