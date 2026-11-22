@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS `samples` (
+CREATE TABLE `samples` (
 	`timestamp` integer PRIMARY KEY NOT NULL,
 	`total_clients` integer NOT NULL,
 	`active_clients` integer NOT NULL,
