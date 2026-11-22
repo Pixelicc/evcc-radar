@@ -2,7 +2,7 @@
   <section class="chart">
     <template v-if="!hasData">
       <h2>{{ title }}</h2>
-      <p class="empty">No pattern data yet — polling every 60s.</p>
+      <p class="empty">{{ t("noPatternData") }}</p>
     </template>
     <div v-else ref="rootRef" />
   </section>
@@ -15,6 +15,7 @@ import "uplot/dist/uPlot.min.css";
 import type { PatternHour } from "../../src/shared/types";
 import { kwToMw } from "../../src/shared/units";
 import { COLORS, rgba } from "./colors";
+import { intlLocale, locale, t } from "./i18n";
 
 const props = defineProps<{
   title: string;
@@ -49,12 +50,12 @@ const hasData = computed(() => orderedHours.value.some((h) => h.sampleCount > 0 
 const formatLocalizedNumber = (value: number | null | undefined, compact = false): string => {
   if (value == null || Number.isNaN(value)) return "—";
   if (compact && Math.abs(value) >= 1_000) {
-    return value.toLocaleString(undefined, {
+    return value.toLocaleString(intlLocale.value, {
       notation: "compact",
       maximumFractionDigits: 1,
     });
   }
-  return value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  return value.toLocaleString(intlLocale.value, { maximumFractionDigits: 2 });
 };
 
 const destroyPlot = () => {
@@ -83,8 +84,8 @@ const buildPlot = async () => {
   const height = narrow ? 210 : 240;
 
   const seriesMeta = [
-    { label: "Avg charge power", color: COLORS.darkGreen },
-    { label: "Avg green power", color: COLORS.green },
+    { label: t("avgChargePower"), color: COLORS.darkGreen },
+    { label: t("avgGreenPower"), color: COLORS.green },
   ] as const;
 
   const opts: Options = {
@@ -129,7 +130,7 @@ const buildPlot = async () => {
     ],
     series: [
       {
-        label: "Hour",
+        label: t("hour"),
         value: (_u, raw) => (raw == null ? "—" : `${Math.round(raw)}:00`),
       },
       ...seriesMeta.map((s, i) => ({
@@ -169,7 +170,7 @@ onMounted(() => {
 });
 
 watch(
-  () => [props.title, props.hours, props.unit] as const,
+  () => [props.title, props.hours, props.unit, locale.value] as const,
   () => {
     void buildPlot();
   },

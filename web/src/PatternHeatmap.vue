@@ -1,10 +1,10 @@
 <template>
   <section class="chart patterns-heatmap">
-    <h2>Charge power by weekday</h2>
-    <p class="patterns-subtitle">Average MW · Timezone: {{ timezone }}</p>
+    <h2>{{ t("chargePowerByWeekday") }}</h2>
+    <p class="patterns-subtitle">{{ t("heatmapSubtitle", { tz: timezone }) }}</p>
 
     <template v-if="!hasData">
-      <p class="empty">No pattern data yet — polling every 60s.</p>
+      <p class="empty">{{ t("noPatternData") }}</p>
     </template>
 
     <template v-else>
@@ -15,7 +15,7 @@
             {{ hour % 3 === 0 ? hour : "" }}
           </div>
 
-          <template v-for="weekday in WEEKDAYS" :key="weekday.index">
+          <template v-for="weekday in weekdays" :key="weekday.index">
             <div class="heatmap-day" aria-hidden="true">{{ weekday.label }}</div>
             <button
               v-for="cell in rowCells(weekday.index)"
@@ -55,6 +55,7 @@ import { computed, ref } from "vue";
 import type { PatternCell } from "../../src/shared/types";
 import { kwToMw } from "../../src/shared/units";
 import { COLORS, rgba } from "./colors";
+import { intlLocale, t, weekdayLabels } from "./i18n";
 
 type HeatmapHover = {
   weekday: number;
@@ -65,16 +66,10 @@ type HeatmapHover = {
   detail: string;
 };
 
-const WEEKDAYS = Array.from({ length: 7 }, (_, i) => ({
-  index: i,
-  label: new Date(Date.UTC(1970, 0, 5 + i)).toLocaleDateString(undefined, {
-    weekday: "short",
-    timeZone: "UTC",
-  }),
-}));
-
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
-const WEEKDAY_NAMES = WEEKDAYS.map((d) => d.label);
+const WEEKDAY_NAMES = weekdayLabels("short");
+
+const weekdays = computed(() => WEEKDAY_NAMES.value.map((label, index) => ({ index, label })));
 
 const props = defineProps<{
   cells: PatternCell[];
@@ -112,25 +107,28 @@ const hasData = computed(() => filledPowers.value.length > 0);
 const minPower = computed(() => (hasData.value ? Math.min(...filledPowers.value) : 0));
 const maxPower = computed(() => (hasData.value ? Math.max(...filledPowers.value) : 0));
 
-const ariaLabel = computed(
-  () =>
-    `Heatmap of average charge power by weekday and hour in ${props.timezone}. Range ${formatMw(minPower.value)} to ${formatMw(maxPower.value)} MW.`,
+const ariaLabel = computed(() =>
+  t("heatmapAria", {
+    tz: props.timezone,
+    min: formatMw(minPower.value),
+    max: formatMw(maxPower.value),
+  }),
 );
 
 const formatMw = (value: number | null | undefined): string => {
   if (value == null || Number.isNaN(value)) return "—";
-  return value.toLocaleString(undefined, { maximumFractionDigits: 1 });
+  return value.toLocaleString(intlLocale.value, { maximumFractionDigits: 1 });
 };
 
 const cellHeading = (cell: PatternCell): string => {
-  const day = WEEKDAY_NAMES[cell.weekday] ?? `Day ${cell.weekday}`;
+  const day = WEEKDAY_NAMES.value[cell.weekday] ?? t("dayFallback", { n: cell.weekday });
   return `${day} ${String(cell.hour).padStart(2, "0")}:00`;
 };
 
 const cellDetail = (cell: PatternCell): string => {
-  if (cell.sampleCount === 0 || cell.avgChargePower == null) return "No data";
-  const green = cell.avgGreenPower != null ? ` · Green ${formatMw(kwToMw(cell.avgGreenPower))} MW` : "";
-  return `Charge ${formatMw(kwToMw(cell.avgChargePower))} MW${green}`;
+  if (cell.sampleCount === 0 || cell.avgChargePower == null) return t("noData");
+  const green = cell.avgGreenPower != null ? t("greenMw", { value: formatMw(kwToMw(cell.avgGreenPower)) }) : "";
+  return `${t("chargeMw", { value: formatMw(kwToMw(cell.avgChargePower)) })}${green}`;
 };
 
 const cellTitle = (cell: PatternCell): string => `${cellHeading(cell)} — ${cellDetail(cell)}`;
@@ -186,8 +184,8 @@ const cellStyle = (cell: PatternCell): Record<string, string> => {
   }
   const mw = kwToMw(cell.avgChargePower);
   const span = maxPower.value - minPower.value;
-  const t = span <= 0 ? 1 : (mw - minPower.value) / span;
-  const alpha = 0.22 + t * 0.78;
+  const ratio = span <= 0 ? 1 : (mw - minPower.value) / span;
+  const alpha = 0.22 + ratio * 0.78;
   return { background: rgba(COLORS.green, alpha) };
 };
 </script>

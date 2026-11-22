@@ -90,8 +90,16 @@ h1 .radar {
   font-weight: 500;
 }
 
+.header-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+}
+
 .panels,
-.ranges {
+.ranges,
+.lang {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
@@ -102,7 +110,8 @@ h1 .radar {
 }
 
 .panels button,
-.ranges button {
+.ranges button,
+.lang button {
   appearance: none;
   border: 2px solid var(--ink);
   background: var(--surface);
@@ -120,14 +129,31 @@ h1 .radar {
     box-shadow 0.12s ease;
 }
 
+.lang button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.28rem 0.4rem;
+  line-height: 1;
+}
+
+.lang-flag {
+  display: block;
+  width: 1.35rem;
+  height: 0.9rem;
+  border-radius: 1px;
+}
+
 .panels button:hover,
-.ranges button:hover {
+.ranges button:hover,
+.lang button:hover {
   transform: translate(-1px, -1px);
   box-shadow: 3px 3px 0 var(--ink);
 }
 
 .panels button.active,
-.ranges button.active {
+.ranges button.active,
+.lang button.active {
   background: var(--evcc-green);
   color: var(--evcc-navy);
   box-shadow: 3px 3px 0 var(--ink);

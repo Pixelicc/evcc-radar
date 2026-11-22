@@ -2,7 +2,7 @@
   <section class="chart">
     <template v-if="timestamps.length === 0">
       <h2>{{ title }}</h2>
-      <p class="empty">No samples yet — polling every 60s.</p>
+      <p class="empty">{{ t("noSamples") }}</p>
     </template>
     <div v-else ref="rootRef" />
   </section>
@@ -13,6 +13,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import uPlot, { type AlignedData, type Options } from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { COLORS, rgba, type PaletteColor } from "./colors";
+import { intlLocale, locale, t } from "./i18n";
 
 export type SeriesDef = {
   label: string;
@@ -32,12 +33,12 @@ const NARROW_PX = 520;
 const formatLocalizedNumber = (value: number | null | undefined, compact = false): string => {
   if (value == null || Number.isNaN(value)) return "—";
   if (compact && Math.abs(value) >= 1_000) {
-    return value.toLocaleString(undefined, {
+    return value.toLocaleString(intlLocale.value, {
       notation: "compact",
       maximumFractionDigits: 1,
     });
   }
-  return value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  return value.toLocaleString(intlLocale.value, { maximumFractionDigits: 2 });
 };
 
 const formatAxisTimes = (splits: number[], incrSec: number, spanSec: number): string[] => {
@@ -49,16 +50,17 @@ const formatAxisTimes = (splits: number[], incrSec: number, spanSec: number): st
     const d = new Date(tsSec * 1000);
 
     if (incrSec >= 86_400 || (longRange && incrSec >= 12 * 3_600)) {
-      return d.toLocaleDateString(undefined, {
+      return d.toLocaleDateString(intlLocale.value, {
         year: "numeric",
         month: "short",
         day: "numeric",
       });
     }
 
-    const time = d.toLocaleTimeString(undefined, {
-      hour: "numeric",
+    const time = d.toLocaleTimeString(intlLocale.value, {
+      hour: "2-digit",
       minute: "2-digit",
+      hour12: false,
     });
     if (!(multiDay || incrSec >= 3_600)) return time;
 
@@ -67,7 +69,7 @@ const formatAxisTimes = (splits: number[], incrSec: number, spanSec: number): st
     previousDayKey = dayKey;
     if (!showDate) return time;
 
-    const date = d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    const date = d.toLocaleDateString(intlLocale.value, { month: "short", day: "numeric" });
     return `${date}\n${time}`;
   });
 };
@@ -232,7 +234,7 @@ onMounted(() => {
 });
 
 watch(
-  () => [props.title, props.timestamps, props.series, props.unit] as const,
+  () => [props.title, props.timestamps, props.series, props.unit, locale.value] as const,
   () => {
     void buildPlot();
   },
