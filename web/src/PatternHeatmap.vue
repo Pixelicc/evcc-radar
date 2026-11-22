@@ -41,12 +41,7 @@
       </div>
 
       <Teleport to="body">
-        <div
-          v-if="hover"
-          class="heatmap-tooltip"
-          role="tooltip"
-          :style="{ left: `${hover.x}px`, top: `${hover.y}px` }"
-        >
+        <div v-if="hover" class="heatmap-tooltip" role="tooltip" :style="{ left: `${hover.x}px`, top: `${hover.y}px` }">
           <strong>{{ hover.heading }}</strong>
           <span>{{ hover.detail }}</span>
         </div>
@@ -136,8 +131,7 @@ const cellHeading = (cell: PatternCell): string => {
 
 const cellDetail = (cell: PatternCell): string => {
   if (cell.sampleCount === 0 || cell.avgChargePower == null) return "No data";
-  const green =
-    cell.avgGreenPower != null ? ` · Green ${formatMw(kwToMw(cell.avgGreenPower))} MW` : "";
+  const green = cell.avgGreenPower != null ? ` · Green ${formatMw(kwToMw(cell.avgGreenPower))} MW` : "";
   return `Charge ${formatMw(kwToMw(cell.avgChargePower))} MW${green}`;
 };
 

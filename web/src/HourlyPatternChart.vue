@@ -76,12 +76,8 @@ const buildPlot = async () => {
   lastNarrow = narrow;
 
   const xs = orderedHours.value.map((h) => h.hour);
-  const charge = orderedHours.value.map((h) =>
-    h.avgChargePower == null ? null : kwToMw(h.avgChargePower),
-  );
-  const green = orderedHours.value.map((h) =>
-    h.avgGreenPower == null ? null : kwToMw(h.avgGreenPower),
-  );
+  const charge = orderedHours.value.map((h) => (h.avgChargePower == null ? null : kwToMw(h.avgChargePower)));
+  const green = orderedHours.value.map((h) => (h.avgGreenPower == null ? null : kwToMw(h.avgGreenPower)));
   const data: AlignedData = [xs, charge, green];
   const yAxisSize = narrow ? 40 : 56;
   const height = narrow ? 210 : 240;
