@@ -72,8 +72,14 @@
     <template v-if="panel === 'overview'">
       <TimeSeriesChart :title="t('clients')" :timestamps="timestamps" :series="clientsSeries" />
       <TimeSeriesChart :title="t('instances')" :timestamps="timestamps" :series="instancesSeries" />
-      <TimeSeriesChart :title="t('power')" :timestamps="timestamps" :series="powerSeries" unit="MW" />
-      <TimeSeriesChart :title="t('peakPower')" :timestamps="timestamps" :series="peakPowerSeries" unit="MW" />
+      <TimeSeriesChart :title="t('power')" :timestamps="timestamps" :series="powerSeries" unit="MW" shared-y-axis />
+      <TimeSeriesChart
+        :title="t('peakPower')"
+        :timestamps="timestamps"
+        :series="peakPowerSeries"
+        unit="MW"
+        shared-y-axis
+      />
       <TimeSeriesChart :title="t('energy')" :timestamps="timestamps" :series="energySeries" unit="GWh" />
     </template>
 

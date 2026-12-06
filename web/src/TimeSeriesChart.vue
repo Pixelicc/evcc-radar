@@ -26,6 +26,7 @@ const props = defineProps<{
   timestamps: number[];
   series: SeriesDef[];
   unit?: string;
+  sharedYAxis?: boolean;
 }>();
 
 const NARROW_PX = 520;
@@ -115,6 +116,8 @@ const destroyPlot = () => {
   plot = null;
 };
 
+const plotData = (): AlignedData => [props.timestamps, ...props.series.map((s) => s.values)];
+
 const buildPlot = async () => {
   destroyPlot();
   if (!mounted || props.timestamps.length === 0) return;
@@ -128,12 +131,13 @@ const buildPlot = async () => {
 
   const xs = props.timestamps;
   const spanSec = xs.length >= 2 ? xs[xs.length - 1]! - xs[0]! : 0;
-  const data: AlignedData = [xs, ...props.series.map((s) => s.values)];
-  const dualY = props.series.length >= 2;
+  const data = plotData();
+  const axisSeries = props.sharedYAxis ? props.series.slice(0, 1) : props.series;
+  const dualY = axisSeries.length >= 2;
   const yAxisSize = narrow ? (dualY ? 40 : 44) : 56;
   const height = narrow ? 210 : 240;
 
-  const yAxes = props.series.map((s, i) => {
+  const yAxes = axisSeries.map((s, i) => {
     const scale = `y${i}`;
     const onRight = dualY && i > 0;
     return {
@@ -169,7 +173,7 @@ const buildPlot = async () => {
     },
     scales: {
       x: { time: true },
-      ...Object.fromEntries(props.series.map((_, i) => [`y${i}`, {}])),
+      ...Object.fromEntries(axisSeries.map((_, i) => [`y${i}`, {}])),
     },
     axes: [
       {
@@ -188,7 +192,7 @@ const buildPlot = async () => {
       },
       ...props.series.map((s, i) => ({
         label: s.label,
-        scale: `y${i}`,
+        scale: `y${props.sharedYAxis ? 0 : i}`,
         stroke: s.color.hex,
         width: 2.25,
         fill: rgba(s.color, i === 0 ? 0.16 : 0.1),
@@ -234,9 +238,20 @@ onMounted(() => {
 });
 
 watch(
-  () => [props.title, props.timestamps, props.series, props.unit, locale.value] as const,
+  () => [props.title, props.unit, props.sharedYAxis, locale.value] as const,
   () => {
     void buildPlot();
+  },
+);
+
+watch(
+  () => [props.timestamps, props.series] as const,
+  () => {
+    if (plot) {
+      plot.setData(plotData());
+    } else {
+      void buildPlot();
+    }
   },
   { deep: true },
 );
