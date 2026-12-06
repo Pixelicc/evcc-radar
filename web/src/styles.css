@@ -20,6 +20,35 @@
   box-sizing: border-box;
 }
 
+@supports (scrollbar-color: auto) and (not selector(::-webkit-scrollbar)) {
+  html {
+    scrollbar-color: var(--evcc-navy) #e8ebf2;
+  }
+}
+
+html::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+html::-webkit-scrollbar-track {
+  background: #e8ebf2;
+  box-shadow: inset 1px 1px 0 rgba(28, 36, 69, 0.12);
+}
+
+html::-webkit-scrollbar-thumb {
+  border: 2px solid #e8ebf2;
+  border-radius: 0;
+  background: var(--evcc-navy);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.18),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.22);
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: #34406d;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
 }
@@ -29,10 +58,10 @@ body {
   min-height: 100vh;
   overflow-x: clip;
   background:
-    radial-gradient(900px 420px at 8% -5%, rgba(15, 221, 65, 0.28) 0%, transparent 55%),
-    radial-gradient(700px 380px at 95% 5%, rgba(255, 144, 0, 0.18) 0%, transparent 50%),
-    radial-gradient(600px 300px at 70% 100%, rgba(250, 240, 0, 0.2) 0%, transparent 45%),
-    linear-gradient(180deg, #eefcf1 0%, var(--bg) 40%, #fff8e8 100%);
+    radial-gradient(ellipse at 12% 0%, rgba(15, 221, 65, 0.14) 0%, transparent 48%),
+    radial-gradient(ellipse at 92% 20%, rgba(255, 144, 0, 0.09) 0%, transparent 42%),
+    linear-gradient(135deg, #e5f5e9 0%, #f0f7f2 48%, #fff1df 100%);
+  background-attachment: fixed;
   color: var(--ink);
 }
 
