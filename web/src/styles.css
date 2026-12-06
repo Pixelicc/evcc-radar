@@ -58,9 +58,9 @@ body {
   min-height: 100vh;
   overflow-x: clip;
   background:
-    radial-gradient(ellipse at 12% 0%, rgba(15, 221, 65, 0.14) 0%, transparent 48%),
-    radial-gradient(ellipse at 92% 20%, rgba(255, 144, 0, 0.09) 0%, transparent 42%),
-    linear-gradient(135deg, #e5f5e9 0%, #f0f7f2 48%, #fff1df 100%);
+    radial-gradient(ellipse at 12% 0%, rgba(15, 221, 65, 0.1) 0%, transparent 48%),
+    radial-gradient(ellipse at 92% 20%, rgba(255, 144, 0, 0.055) 0%, transparent 42%),
+    linear-gradient(135deg, #f0f8f1 0%, #f7faf7 48%, #fff8ee 100%);
   background-attachment: fixed;
   color: var(--ink);
 }
