@@ -91,6 +91,7 @@
         <a class="link-btn support" href="https://sponsor.evcc.io/" rel="noopener" target="_blank">
           {{ t("supportEvcc") }}
         </a>
+        <a class="link-btn" href="/api">{{ t("apiDocs") }}</a>
       </div>
       <span v-if="totalSamples != null" class="link-btn datapoints">
         {{ formatDatapoints(totalSamples) }}
