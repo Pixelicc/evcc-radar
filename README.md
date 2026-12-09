@@ -13,11 +13,16 @@ Independent dashboard that polls the public [EVCC](https://evcc.io) totals API a
 
 ## API
 
+Interactive documentation is available at [`/api/docs`](https://evcc-radar.pixelic.dev/api/docs).
+
 | Endpoint | Description |
 | --- | --- |
 | `GET /api/latest` | Latest sample and `totalSamples` |
 | `GET /api/history/:range` | History for `1h`, `24h`, `7d`, `30d`, `1y`, or `all` |
 | `GET /api/patterns/:range` | Weekday×hour heatmap cells, typical-day hour averages, and insights (Europe/Berlin). Dashboard always uses `all` |
+| `GET /api/health` | Server Health |
+
+Unrecognized history and patterns ranges fall back to `24h`.
 
 ## Disclaimer
 

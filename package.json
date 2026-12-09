@@ -16,6 +16,7 @@
     "@hono/bun": "^1.0.1",
     "@pixelic/logger": "npm:@jsr/pixelic__logger@^0.3.0",
     "@pixelic/web-logger": "npm:@jsr/pixelic__web-logger@^0.0.1",
+    "@scalar/hono-api-reference": "^0.12.30",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.21",
     "uplot": "^1.6.32",

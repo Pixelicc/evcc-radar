@@ -1,9 +1,11 @@
 import { Hono } from "hono";
 import { serveStatic } from "@hono/bun";
+import { Scalar } from "@scalar/hono-api-reference";
 import { join } from "node:path";
 import type { HistoryRange } from "../shared/types";
 import { closeDb, getHistory, getLatest, getPatterns, getTotalSamples } from "./db";
 import { logger } from "./logger";
+import { openapi } from "./openapi";
 import { startPoller } from "./poller";
 
 const PORT = Number(process.env.PORT ?? 3000);
@@ -34,6 +36,16 @@ app.get("/api/patterns/:range", (c) => {
 });
 
 app.get("/api/health", (c) => c.json({ ok: true }));
+
+app.get("/api/openapi.json", (c) => c.json(openapi));
+app.get(
+  "/api/docs",
+  Scalar({
+    url: "/api/openapi.json",
+    agent: { disabled: true },
+    showDeveloperTools: "never",
+  }),
+);
 
 const distDir = join(import.meta.dir, "../../web/dist");
 app.use("/*", serveStatic({ root: distDir }));
