@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Database } from "bun:sqlite";
-import { asc, count, desc, gte, max, min, sql } from "drizzle-orm";
+import { asc, count, desc, gte, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import type {
@@ -89,26 +89,32 @@ const rangeFilter = (range: HistoryRange) =>
 
 export const getHistory = (range: HistoryRange): Sample[] => {
   const where = rangeFilter(range);
-  const bounds = db
-    .select({
-      n: count(),
-      minTimestamp: min(samples.timestamp),
-      maxTimestamp: max(samples.timestamp),
-    })
+  const firstTimestamps = db
+    .select({ timestamp: samples.timestamp })
     .from(samples)
     .where(where)
-    .get();
+    .orderBy(asc(samples.timestamp))
+    .limit(MAX_POINTS + 1)
+    .all();
 
-  if (!bounds?.n || bounds.minTimestamp == null || bounds.maxTimestamp == null) return [];
-
-  if (bounds.n <= MAX_POINTS) {
+  if (firstTimestamps.length <= MAX_POINTS) {
     const rows = db.select().from(samples).where(where).orderBy(asc(samples.timestamp)).all();
     return rows.map(rowToSample);
   }
 
-  const span = bounds.maxTimestamp - bounds.minTimestamp;
+  const firstTimestamp = firstTimestamps[0]!.timestamp;
+  const last = db
+    .select({ timestamp: samples.timestamp })
+    .from(samples)
+    .where(where)
+    .orderBy(desc(samples.timestamp))
+    .limit(1)
+    .get();
+  if (!last) return [];
+
+  const span = last.timestamp - firstTimestamp;
   const bucketSec = Math.max(1, Math.ceil(span / MAX_POINTS));
-  const bucket = sql<number>`cast((${samples.timestamp} - ${bounds.minTimestamp}) / ${bucketSec} as integer)`;
+  const bucket = sql<number>`cast((${samples.timestamp} - ${firstTimestamp}) / ${bucketSec} as integer)`;
 
   const rows = db
     .select({
@@ -134,6 +140,21 @@ export const getHistory = (range: HistoryRange): Sample[] => {
 };
 
 const PATTERN_TIMEZONE = "Europe/Berlin" as const;
+const berlinFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: PATTERN_TIMEZONE,
+  weekday: "short",
+  hour: "numeric",
+  hourCycle: "h23",
+});
+const weekdayMap: Record<string, number> = {
+  Mon: 0,
+  Tue: 1,
+  Wed: 2,
+  Thu: 3,
+  Fri: 4,
+  Sat: 5,
+  Sun: 6,
+};
 
 type PatternAccumulator = {
   sampleCount: number;
@@ -142,24 +163,10 @@ type PatternAccumulator = {
 };
 
 const berlinParts = (timestamp: number): { weekday: number; hour: number } => {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: PATTERN_TIMEZONE,
-    weekday: "short",
-    hour: "numeric",
-    hourCycle: "h23",
-  }).formatToParts(new Date(timestamp * 1000));
+  const parts = berlinFormatter.formatToParts(new Date(timestamp * 1000));
 
   const weekdayLabel = parts.find((p) => p.type === "weekday")?.value;
   const hourRaw = parts.find((p) => p.type === "hour")?.value;
-  const weekdayMap: Record<string, number> = {
-    Mon: 0,
-    Tue: 1,
-    Wed: 2,
-    Thu: 3,
-    Fri: 4,
-    Sat: 5,
-    Sun: 6,
-  };
   const weekday = weekdayLabel != null ? weekdayMap[weekdayLabel] : undefined;
   const hour = hourRaw != null ? Number(hourRaw) : NaN;
   if (weekday == null || !Number.isFinite(hour)) {
