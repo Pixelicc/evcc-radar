@@ -367,6 +367,13 @@ h1 .radar {
   gap: 0.55rem;
 }
 
+.footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-left: auto;
+}
+
 .link-btn.datapoints {
   cursor: default;
   pointer-events: none;
