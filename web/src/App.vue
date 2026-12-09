@@ -70,8 +70,8 @@
     <p v-if="error" class="error">{{ error }}</p>
 
     <template v-if="panel === 'overview'">
-      <TimeSeriesChart :title="t('clients')" :timestamps="timestamps" :series="clientsSeries" />
-      <TimeSeriesChart :title="t('instances')" :timestamps="timestamps" :series="instancesSeries" />
+      <TimeSeriesChart :title="t('clients')" :timestamps="timestamps" :series="clientsSeries" integer-y-axis />
+      <TimeSeriesChart :title="t('instances')" :timestamps="timestamps" :series="instancesSeries" integer-y-axis />
       <TimeSeriesChart :title="t('power')" :timestamps="timestamps" :series="powerSeries" unit="MW" shared-y-axis />
       <TimeSeriesChart
         :title="t('peakPower')"

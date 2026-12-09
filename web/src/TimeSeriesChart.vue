@@ -27,9 +27,13 @@ const props = defineProps<{
   series: SeriesDef[];
   unit?: string;
   sharedYAxis?: boolean;
+  integerYAxis?: boolean;
 }>();
 
 const NARROW_PX = 520;
+const INTEGER_INCREMENTS = Array.from({ length: 32 }, (_, exponent) =>
+  [1, 2, 2.5, 5].map((multiple) => multiple * 10 ** exponent).filter(Number.isInteger),
+).flat();
 
 const formatLocalizedNumber = (value: number | null | undefined, compact = false): string => {
   if (value == null || Number.isNaN(value)) return "—";
@@ -157,7 +161,13 @@ const buildPlot = async () => {
       size: yAxisSize,
       label: narrow ? undefined : props.unit,
       labelSize: narrow ? 0 : 18,
-      values: (_u: uPlot, splits: number[]) => splits.map((v) => formatLocalizedNumber(v, narrow)),
+      incrs: props.integerYAxis ? INTEGER_INCREMENTS : undefined,
+      values: (_u: uPlot, splits: number[]) =>
+        splits.map((v) =>
+          props.integerYAxis
+            ? v.toLocaleString(intlLocale.value, { maximumFractionDigits: 0 })
+            : formatLocalizedNumber(v, narrow),
+        ),
     };
   });
 
@@ -242,7 +252,7 @@ onMounted(() => {
 });
 
 watch(
-  () => [props.title, props.unit, props.sharedYAxis, locale.value] as const,
+  () => [props.title, props.unit, props.sharedYAxis, props.integerYAxis, locale.value] as const,
   () => {
     void buildPlot();
   },
