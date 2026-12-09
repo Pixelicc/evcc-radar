@@ -147,7 +147,7 @@ const buildPlot = async () => {
 
   const yAxes = axisSeries.map((s, i) => {
     const scale = `y${i}`;
-    const onRight = dualY && i > 0;
+    const onRight = dualY && i === 0;
     return {
       scale,
       side: onRight ? 1 : 3,
