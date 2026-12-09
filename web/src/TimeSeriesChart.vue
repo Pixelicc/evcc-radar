@@ -81,7 +81,7 @@ const formatAxisTimes = (splits: number[], incrSec: number, spanSec: number): st
 
 const formatLegendTime = (tsSec: number, spanSec: number): string => {
   const [label] = formatAxisTimes([tsSec], 1, spanSec);
-  return (label ?? "—").replace("\n", ", ");
+  return (label ?? "—").replaceAll("\n", ", ");
 };
 
 const livePlots = new Set<uPlot>();
