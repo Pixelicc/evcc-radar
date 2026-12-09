@@ -39,7 +39,7 @@ app.get("/api/health", (c) => c.json({ ok: true }));
 
 app.get("/api/openapi.json", (c) => c.json(openapi));
 app.get(
-  "/api/docs",
+  "/api",
   Scalar({
     url: "/api/openapi.json",
     agent: { disabled: true },

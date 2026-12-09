@@ -13,7 +13,7 @@ Independent dashboard that polls the public [EVCC](https://evcc.io) totals API a
 
 ## API
 
-Interactive documentation is available at [`/api/docs`](https://evcc-radar.pixelic.dev/api/docs).
+Interactive documentation is available at [`/api`](https://evcc-radar.pixelic.dev/api).
 
 | Endpoint | Description |
 | --- | --- |
