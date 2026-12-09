@@ -42,6 +42,7 @@ app.get(
   "/api",
   Scalar({
     url: "/api/openapi.json",
+    pageTitle: "EVCC API Reference",
     agent: { disabled: true },
     showDeveloperTools: "never",
   }),
