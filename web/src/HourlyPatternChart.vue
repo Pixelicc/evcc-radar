@@ -30,6 +30,7 @@ let plot: uPlot | null = null;
 let resizeObserver: ResizeObserver | null = null;
 let lastNarrow = false;
 let mounted = false;
+let buildVersion = 0;
 
 const orderedHours = computed(() => {
   const byHour = new Map(props.hours.map((h) => [h.hour, h]));
@@ -59,6 +60,7 @@ const formatLocalizedNumber = (value: number | null | undefined, compact = false
 };
 
 const destroyPlot = () => {
+  buildVersion++;
   resizeObserver?.disconnect();
   resizeObserver = null;
   plot?.destroy();
@@ -68,7 +70,9 @@ const destroyPlot = () => {
 const buildPlot = async () => {
   destroyPlot();
   if (!mounted || !hasData.value) return;
+  const version = buildVersion;
   await nextTick();
+  if (version !== buildVersion || !mounted || !hasData.value) return;
   const el = rootRef.value;
   if (!el) return;
 

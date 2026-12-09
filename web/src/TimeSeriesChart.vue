@@ -103,8 +103,10 @@ let resizeObserver: ResizeObserver | null = null;
 let onLeave: (() => void) | null = null;
 let lastNarrow = false;
 let mounted = false;
+let buildVersion = 0;
 
 const destroyPlot = () => {
+  buildVersion++;
   if (plot && onLeave) {
     plot.over.removeEventListener("mouseleave", onLeave);
   }
@@ -121,7 +123,9 @@ const plotData = (): AlignedData => [props.timestamps, ...props.series.map((s) =
 const buildPlot = async () => {
   destroyPlot();
   if (!mounted || props.timestamps.length === 0) return;
+  const version = buildVersion;
   await nextTick();
+  if (version !== buildVersion || !mounted || props.timestamps.length === 0) return;
   const el = rootRef.value;
   if (!el) return;
 
@@ -247,7 +251,9 @@ watch(
 watch(
   () => [props.timestamps, props.series] as const,
   () => {
-    if (plot) {
+    if (props.timestamps.length === 0) {
+      destroyPlot();
+    } else if (plot) {
       plot.setData(plotData());
     } else {
       void buildPlot();
