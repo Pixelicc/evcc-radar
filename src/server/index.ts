@@ -50,7 +50,19 @@ app.get(
 
 const distDir = join(import.meta.dir, "../../web/dist");
 app.get("/robots.txt", (c) => c.notFound()); // Cloudflare overwrites this anyways.
-app.use("/*", serveStatic({ root: distDir }));
+app.use(
+  "/*",
+  serveStatic({
+    root: distDir,
+    onFound: (_path, c) => {
+      if (c.req.path.startsWith("/assets/")) {
+        c.header("Cache-Control", "public, max-age=31536000, immutable");
+      } else if (c.req.path === "/" || c.req.path === "/index.html") {
+        c.header("Cache-Control", "public, max-age=900");
+      }
+    },
+  }),
+);
 app.get("/", serveStatic({ path: join(distDir, "index.html") }));
 app.get("*", (c) => c.redirect("/"));
 
