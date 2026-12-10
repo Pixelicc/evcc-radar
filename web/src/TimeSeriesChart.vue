@@ -1,5 +1,5 @@
 <template>
-  <section class="chart">
+  <section class="chart time-series-chart">
     <template v-if="timestamps.length === 0">
       <h2>{{ title }}</h2>
       <p class="empty">{{ t("noSamples") }}</p>
