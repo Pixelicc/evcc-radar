@@ -12,6 +12,7 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import uPlot, { type AlignedData, type Options } from "uplot";
 import "uplot/dist/uPlot.min.css";
+import { NARROW_AXIS_FONT, narrowYAxisSize } from "./chartAxes";
 import { COLORS, rgba, type PaletteColor } from "./colors";
 import { intlLocale, locale, t } from "./i18n";
 
@@ -142,7 +143,7 @@ const buildPlot = async () => {
   const data = plotData();
   const axisSeries = props.sharedYAxis ? props.series.slice(0, 1) : props.series;
   const dualY = axisSeries.length >= 2;
-  const yAxisSize = narrow ? (dualY ? 40 : 44) : 56;
+  const yAxisSize = narrow ? narrowYAxisSize : 56;
   const height = narrow ? 210 : 240;
 
   const yAxes = axisSeries.map((s, i) => {
@@ -159,6 +160,7 @@ const buildPlot = async () => {
       },
       ticks: { stroke: rgba(s.color, 0.45) },
       size: yAxisSize,
+      ...(narrow ? { font: NARROW_AXIS_FONT } : {}),
       label: narrow ? undefined : props.unit,
       labelSize: narrow ? 0 : 18,
       incrs: props.integerYAxis ? INTEGER_INCREMENTS : undefined,

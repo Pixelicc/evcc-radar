@@ -14,6 +14,7 @@ import uPlot, { type AlignedData, type Options } from "uplot";
 import "uplot/dist/uPlot.min.css";
 import type { PatternHour } from "../../src/shared/types";
 import { kwToMw } from "../../src/shared/units";
+import { NARROW_AXIS_FONT, narrowYAxisSize } from "./chartAxes";
 import { COLORS, rgba } from "./colors";
 import { intlLocale, locale, t } from "./i18n";
 
@@ -84,7 +85,7 @@ const buildPlot = async () => {
   const charge = orderedHours.value.map((h) => (h.avgChargePower == null ? null : kwToMw(h.avgChargePower)));
   const green = orderedHours.value.map((h) => (h.avgGreenPower == null ? null : kwToMw(h.avgGreenPower)));
   const data: AlignedData = [xs, charge, green];
-  const yAxisSize = narrow ? 40 : 56;
+  const yAxisSize = narrow ? narrowYAxisSize : 56;
   const height = narrow ? 210 : 240;
 
   const seriesMeta = [
@@ -118,6 +119,7 @@ const buildPlot = async () => {
         grid: { stroke: rgba(COLORS.navy, 0.1), width: 1 },
         ticks: { stroke: rgba(seriesMeta[0].color, 0.45) },
         size: yAxisSize,
+        ...(narrow ? { font: NARROW_AXIS_FONT } : {}),
         label: narrow ? undefined : props.unit,
         labelSize: narrow ? 0 : 18,
         values: (_u, splits) => splits.map((v) => formatLocalizedNumber(v, narrow)),
@@ -129,6 +131,7 @@ const buildPlot = async () => {
         grid: { show: false },
         ticks: { stroke: rgba(seriesMeta[1].color, 0.45) },
         size: yAxisSize,
+        ...(narrow ? { font: NARROW_AXIS_FONT } : {}),
         values: (_u, splits) => splits.map((v) => formatLocalizedNumber(v, narrow)),
       },
     ],
