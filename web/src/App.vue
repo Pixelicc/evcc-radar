@@ -209,7 +209,7 @@ watch(
   (r) => {
     void load(r);
     if (pollId) clearInterval(pollId);
-    pollId = setInterval(() => void load(r), 30_000);
+    pollId = setInterval(() => void load(r), 60_000);
   },
   { immediate: true },
 );

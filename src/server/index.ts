@@ -15,6 +15,7 @@ const app = new Hono();
 
 app.get("/api/latest", (c) => {
   const totalSamples = getTotalSamples();
+  c.header("Cache-Control", "public, max-age=30");
   return c.json({
     sample: getLatest(),
     totalSamples,
@@ -26,20 +27,29 @@ app.get("/api/history/:range", (c) => {
   const raw = c.req.param("range") as HistoryRange;
   const range: HistoryRange = RANGES.has(raw) ? raw : "24h";
   const samples = getHistory(range);
+  c.header("Cache-Control", "public, max-age=30");
   return c.json({ range, samples });
 });
 
 app.get("/api/patterns/:range", (c) => {
   const raw = c.req.param("range") as HistoryRange;
   const range: HistoryRange = RANGES.has(raw) ? raw : "24h";
+  c.header("Cache-Control", "public, max-age=300");
   return c.json(getPatterns(range));
 });
 
 app.get("/api/health", (c) => c.json({ ok: true }));
 
-app.get("/api/openapi.json", (c) => c.json(openapi));
+app.get("/api/openapi.json", (c) => {
+  c.header("Cache-Control", "public, max-age=3600");
+  return c.json(openapi);
+});
 app.get(
   "/api",
+  (c, next) => {
+    c.header("Cache-Control", "public, max-age=3600");
+    return next();
+  },
   Scalar({
     url: "/api/openapi.json",
     pageTitle: "EVCC API Reference",
