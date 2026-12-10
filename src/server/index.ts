@@ -49,6 +49,7 @@ app.get(
 );
 
 const distDir = join(import.meta.dir, "../../web/dist");
+app.get("/robots.txt", (c) => c.notFound()); // Cloudflare overwrites this anyways.
 app.use("/*", serveStatic({ root: distDir }));
 app.get("/", serveStatic({ path: join(distDir, "index.html") }));
 app.get("*", (c) => c.redirect("/"));

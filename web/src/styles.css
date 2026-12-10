@@ -196,6 +196,10 @@ h1 .radar {
   box-shadow: 4px 4px 0 rgba(28, 36, 69, 0.12);
 }
 
+.time-series-chart {
+  min-height: 320px;
+}
+
 .chart h2 {
   margin: 0;
   font-size: 1rem;
@@ -503,6 +507,10 @@ h1 .radar {
     margin-bottom: 1rem;
     padding: 0.7rem 0.55rem 0.5rem;
     overflow: hidden;
+  }
+
+  .time-series-chart {
+    min-height: 300px;
   }
 
   .pattern-insights {
