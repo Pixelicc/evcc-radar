@@ -61,6 +61,12 @@ const MESSAGES = {
     avgChargePower: "Avg charge power",
     avgGreenPower: "Avg green power",
     hour: "Hour",
+    solar: "Solar",
+    batteries: "Batteries",
+    grid: "Grid",
+    serverPower: "View Server Power Mix",
+    serverPowerUnavailable: "Server power mix unavailable.",
+    powerBreakdown: "Server power source breakdown",
   },
   de: {
     updated: "Aktualisiert {time}",
@@ -119,6 +125,12 @@ const MESSAGES = {
     avgChargePower: "Ø Ladeleistung",
     avgGreenPower: "Ø grüne Leistung",
     hour: "Stunde",
+    solar: "Solar",
+    batteries: "Akku",
+    grid: "Netz",
+    serverPower: "Server-Energiemix anzeigen",
+    serverPowerUnavailable: "Server-Energiemix nicht verfügbar.",
+    powerBreakdown: "Energiequellen des Servers",
   },
 } as const;
 

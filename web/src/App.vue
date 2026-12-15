@@ -109,6 +109,7 @@
       <a :href="locale === 'de' ? 'https://evcc.io/de' : 'https://evcc.io/en'" rel="noopener" target="_blank">EVCC</a
       >{{ t("disclaimerAfter") }}
     </p>
+    <ServerPowerMix />
   </div>
 </template>
 
@@ -119,6 +120,7 @@ import { kwToMw, kwhToGwh } from "../../src/shared/units";
 import { COLORS } from "./colors";
 import { intlLocale, locale, setLocale, t } from "./i18n";
 import { logger } from "./logger";
+import ServerPowerMix from "./ServerPowerMix.vue";
 import PatternsPanel from "./PatternsPanel.vue";
 import TimeSeriesChart, { type SeriesDef } from "./TimeSeriesChart.vue";
 
