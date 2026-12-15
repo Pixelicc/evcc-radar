@@ -208,6 +208,92 @@ h1 .radar {
   color: var(--ink);
 }
 
+.server-power {
+  position: relative;
+  width: max-content;
+  max-width: 100%;
+  margin: 0.55rem 0 0 auto;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.server-power summary {
+  cursor: pointer;
+}
+
+.server-power[open] > summary {
+  color: var(--ink);
+}
+
+.server-power-popover {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  z-index: 20;
+  width: min(21rem, calc(100vw - 2rem));
+  padding: 0.65rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 3px 3px 0 rgba(28, 36, 69, 0.12);
+}
+
+.server-power-error {
+  color: #fc440f;
+}
+
+.server-power-bar {
+  display: flex;
+  overflow: hidden;
+  height: 0.55rem;
+  margin-bottom: 0.35rem;
+  border: 1px solid rgba(28, 36, 69, 0.18);
+  background: rgba(28, 36, 69, 0.08);
+}
+
+.server-power .solar {
+  background: var(--evcc-green);
+}
+
+.server-power .batteries {
+  background: var(--evcc-orange);
+}
+
+.server-power .grid {
+  background: var(--evcc-navy);
+}
+
+.server-power-sources {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.server-power-sources > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.server-power-sources span {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.server-power-sources i {
+  display: block;
+  flex: 0 0 0.4rem;
+  width: 0.4rem;
+  height: 0.4rem;
+}
+
+.server-power-sources strong {
+  padding-left: 0.65rem;
+  color: var(--ink);
+}
+
 .patterns-subtitle {
   margin: 0.35rem 0 0.85rem;
   color: var(--muted);
@@ -515,6 +601,11 @@ h1 .radar {
 
   .pattern-insights {
     grid-template-columns: 1fr;
+  }
+
+  .footer-meta {
+    order: 3;
+    margin-left: 0;
   }
 
   .heatmap {
