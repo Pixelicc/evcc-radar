@@ -28,7 +28,7 @@ const db = drizzle({ client: sqlite, schema: { samples } });
 
 migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
 
-const RANGE_SEC: Record<Exclude<HistoryRange, "all">, number> = {
+const RANGE_SECONDS: Record<Exclude<HistoryRange, "all">, number> = {
   "1h": 60 * 60,
   "24h": 24 * 60 * 60,
   "7d": 7 * 24 * 60 * 60,
@@ -85,50 +85,93 @@ export const getTotalSamples = (): number => {
 };
 
 const rangeFilter = (range: HistoryRange) =>
-  range === "all" ? undefined : gte(samples.timestamp, Math.floor(Date.now() / 1000) - RANGE_SEC[range]);
+  range === "all" ? undefined : gte(samples.timestamp, Math.floor(Date.now() / 1000) - RANGE_SECONDS[range]);
 
 export const getHistory = (range: HistoryRange): Sample[] => {
   const where = rangeFilter(range);
-  const firstTimestamps = db
-    .select({ timestamp: samples.timestamp })
-    .from(samples)
-    .where(where)
-    .orderBy(asc(samples.timestamp))
-    .limit(MAX_POINTS + 1)
-    .all();
+  const onePerDay = range === "1y" || range === "all";
+  let firstTimestamp = 0;
 
-  if (firstTimestamps.length <= MAX_POINTS) {
-    const rows = db.select().from(samples).where(where).orderBy(asc(samples.timestamp)).all();
-    return rows.map(rowToSample);
+  if (!onePerDay) {
+    const firstTimestamps = db
+      .select({ timestamp: samples.timestamp })
+      .from(samples)
+      .where(where)
+      .orderBy(asc(samples.timestamp))
+      .limit(MAX_POINTS + 1)
+      .all();
+
+    if (firstTimestamps.length <= MAX_POINTS) {
+      const rows = db.select().from(samples).where(where).orderBy(asc(samples.timestamp)).all();
+      return rows.map(rowToSample);
+    }
+
+    firstTimestamp = firstTimestamps[0]!.timestamp;
   }
 
-  const firstTimestamp = firstTimestamps[0]!.timestamp;
-  const last = db
-    .select({ timestamp: samples.timestamp })
-    .from(samples)
-    .where(where)
-    .orderBy(desc(samples.timestamp))
-    .limit(1)
-    .get();
-  if (!last) return [];
-
-  const span = last.timestamp - firstTimestamp;
-  const bucketSec = Math.max(1, Math.ceil(span / MAX_POINTS));
-  const bucket = sql<number>`cast((${samples.timestamp} - ${firstTimestamp}) / ${bucketSec} as integer)`;
+  let bucketSeconds = 86_400;
+  if (!onePerDay) {
+    const last = db
+      .select({ timestamp: samples.timestamp })
+      .from(samples)
+      .where(where)
+      .orderBy(desc(samples.timestamp))
+      .limit(1)
+      .get();
+    if (!last) return [];
+    const span = last.timestamp - firstTimestamp;
+    bucketSeconds = Math.max(1, Math.ceil(span / MAX_POINTS));
+  }
+  const bucket = onePerDay
+    ? sql<number>`cast(${samples.timestamp} / ${bucketSeconds} as integer)`
+    : sql<number>`cast((${samples.timestamp} - ${firstTimestamp}) / ${bucketSeconds} as integer)`;
 
   const rows = db
     .select({
-      timestamp: sql<number>`cast(round(avg(${samples.timestamp})) as integer)`.mapWith(Number),
-      totalClients: sql<number>`cast(round(avg(${samples.totalClients})) as integer)`.mapWith(Number),
-      activeClients: sql<number>`cast(round(avg(${samples.activeClients})) as integer)`.mapWith(Number),
-      totalInstances: sql<number>`cast(round(avg(${samples.totalInstances})) as integer)`.mapWith(Number),
-      activeInstances: sql<number>`cast(round(avg(${samples.activeInstances})) as integer)`.mapWith(Number),
-      chargePower: sql<number>`avg(${samples.chargePower})`.mapWith(Number),
-      greenPower: sql<number>`avg(${samples.greenPower})`.mapWith(Number),
-      maxChargePower: sql<number>`avg(${samples.maxChargePower})`.mapWith(Number),
-      maxGreenPower: sql<number>`avg(${samples.maxGreenPower})`.mapWith(Number),
-      chargeEnergy: sql<number>`avg(${samples.chargeEnergy})`.mapWith(Number),
-      greenEnergy: sql<number>`avg(${samples.greenEnergy})`.mapWith(Number),
+      timestamp:
+        sql<number>`cast(round(case when ${onePerDay} then max(${samples.timestamp}) else avg(${samples.timestamp}) end) as integer)`.mapWith(
+          Number,
+        ),
+      totalClients:
+        sql<number>`cast(round(case when ${onePerDay} then max(${samples.totalClients}) else avg(${samples.totalClients}) end) as integer)`.mapWith(
+          Number,
+        ),
+      activeClients:
+        sql<number>`cast(round(case when ${onePerDay} then max(${samples.activeClients}) else avg(${samples.activeClients}) end) as integer)`.mapWith(
+          Number,
+        ),
+      totalInstances:
+        sql<number>`cast(round(case when ${onePerDay} then max(${samples.totalInstances}) else avg(${samples.totalInstances}) end) as integer)`.mapWith(
+          Number,
+        ),
+      activeInstances:
+        sql<number>`cast(round(case when ${onePerDay} then max(${samples.activeInstances}) else avg(${samples.activeInstances}) end) as integer)`.mapWith(
+          Number,
+        ),
+      chargePower:
+        sql<number>`case when ${onePerDay} then max(${samples.chargePower}) else avg(${samples.chargePower}) end`.mapWith(
+          Number,
+        ),
+      greenPower:
+        sql<number>`case when ${onePerDay} then max(${samples.greenPower}) else avg(${samples.greenPower}) end`.mapWith(
+          Number,
+        ),
+      maxChargePower:
+        sql<number>`case when ${onePerDay} then max(${samples.maxChargePower}) else avg(${samples.maxChargePower}) end`.mapWith(
+          Number,
+        ),
+      maxGreenPower:
+        sql<number>`case when ${onePerDay} then max(${samples.maxGreenPower}) else avg(${samples.maxGreenPower}) end`.mapWith(
+          Number,
+        ),
+      chargeEnergy:
+        sql<number>`case when ${onePerDay} then max(${samples.chargeEnergy}) else avg(${samples.chargeEnergy}) end`.mapWith(
+          Number,
+        ),
+      greenEnergy:
+        sql<number>`case when ${onePerDay} then max(${samples.greenEnergy}) else avg(${samples.greenEnergy}) end`.mapWith(
+          Number,
+        ),
     })
     .from(samples)
     .where(where)
