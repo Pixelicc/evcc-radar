@@ -64,8 +64,8 @@
             {{ rangeLabel(r) }}
           </button>
         </div>
-        <label v-if="range === '1y' || range === 'all'" class="power-aggregation">
-          <span>{{ t("powerAggregation") }}</span>
+        <label v-if="panel === 'overview' && (range === '1y' || range === 'all')" class="power-aggregation">
+          <span>{{ t("dailyAggregation") }}</span>
           <select v-model="powerAggregation">
             <option value="min">{{ t("aggregationMin") }}</option>
             <option value="max">{{ t("aggregationMax") }}</option>

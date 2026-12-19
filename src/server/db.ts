@@ -89,10 +89,15 @@ export const getTotalSamples = (): number => {
 const rangeFilter = (range: HistoryRange) =>
   range === "all" ? undefined : gte(samples.timestamp, Math.floor(Date.now() / 1000) - RANGE_SECONDS[range]);
 
-const aggregatePower = (
-  column: typeof samples.chargePower | typeof samples.greenPower,
-  aggregation: PowerAggregation,
-) => {
+type AggregationColumn =
+  | typeof samples.totalClients
+  | typeof samples.activeClients
+  | typeof samples.totalInstances
+  | typeof samples.activeInstances
+  | typeof samples.chargePower
+  | typeof samples.greenPower;
+
+const aggregateValue = (column: AggregationColumn, aggregation: PowerAggregation) => {
   switch (aggregation) {
     case "min":
       return sql<number>`min(${column})`;
@@ -142,7 +147,11 @@ export const getHistory = (range: HistoryRange, powerAggregation: PowerAggregati
   const bucket = onePerDay
     ? sql<number>`cast(${samples.timestamp} / ${bucketSeconds} as integer)`
     : sql<number>`cast((${samples.timestamp} - ${firstTimestamp}) / ${bucketSeconds} as integer)`;
-  const dailyPowerAggregation = powerAggregation === "median" ? "max" : powerAggregation;
+  const dailyAggregation = powerAggregation === "median" ? "max" : powerAggregation;
+  const aggregateCount = (column: AggregationColumn) =>
+    onePerDay
+      ? sql<number>`cast(round(${aggregateValue(column, dailyAggregation)}) as integer)`
+      : sql<number>`cast(round(avg(${column})) as integer)`;
 
   const rows = db
     .select({
@@ -150,28 +159,16 @@ export const getHistory = (range: HistoryRange, powerAggregation: PowerAggregati
         sql<number>`cast(round(case when ${onePerDay} then max(${samples.timestamp}) else avg(${samples.timestamp}) end) as integer)`.mapWith(
           Number,
         ),
-      totalClients:
-        sql<number>`cast(round(case when ${onePerDay} then max(${samples.totalClients}) else avg(${samples.totalClients}) end) as integer)`.mapWith(
-          Number,
-        ),
-      activeClients:
-        sql<number>`cast(round(case when ${onePerDay} then max(${samples.activeClients}) else avg(${samples.activeClients}) end) as integer)`.mapWith(
-          Number,
-        ),
-      totalInstances:
-        sql<number>`cast(round(case when ${onePerDay} then max(${samples.totalInstances}) else avg(${samples.totalInstances}) end) as integer)`.mapWith(
-          Number,
-        ),
-      activeInstances:
-        sql<number>`cast(round(case when ${onePerDay} then max(${samples.activeInstances}) else avg(${samples.activeInstances}) end) as integer)`.mapWith(
-          Number,
-        ),
+      totalClients: aggregateCount(samples.totalClients).mapWith(Number),
+      activeClients: aggregateCount(samples.activeClients).mapWith(Number),
+      totalInstances: aggregateCount(samples.totalInstances).mapWith(Number),
+      activeInstances: aggregateCount(samples.activeInstances).mapWith(Number),
       chargePower: (onePerDay
-        ? aggregatePower(samples.chargePower, dailyPowerAggregation)
+        ? aggregateValue(samples.chargePower, dailyAggregation)
         : sql<number>`avg(${samples.chargePower})`
       ).mapWith(Number),
       greenPower: (onePerDay
-        ? aggregatePower(samples.greenPower, dailyPowerAggregation)
+        ? aggregateValue(samples.greenPower, dailyAggregation)
         : sql<number>`avg(${samples.greenPower})`
       ).mapWith(Number),
       maxChargePower:
@@ -199,38 +196,84 @@ export const getHistory = (range: HistoryRange, powerAggregation: PowerAggregati
 
   if (!onePerDay || powerAggregation !== "median") return rows;
 
-  const rankedPower = db
+  const rankedSamples = db
     .select({
       bucket: bucket.as("bucket"),
+      totalClients: samples.totalClients,
+      activeClients: samples.activeClients,
+      totalInstances: samples.totalInstances,
+      activeInstances: samples.activeInstances,
       chargePower: samples.chargePower,
       greenPower: samples.greenPower,
-      chargeRank: sql<number>`row_number() over (partition by ${bucket} order by ${samples.chargePower})`
+      sampleCount: sql<number>`count(*) over (partition by ${bucket})`.mapWith(Number).as("sample_count"),
+      totalClientsRank: sql<number>`row_number() over (partition by ${bucket} order by ${samples.totalClients})`
         .mapWith(Number)
-        .as("charge_rank"),
-      chargeCount: sql<number>`count(*) over (partition by ${bucket})`.mapWith(Number).as("charge_count"),
-      greenRank: sql<number>`row_number() over (partition by ${bucket} order by ${samples.greenPower})`
+        .as("total_clients_rank"),
+      activeClientsRank: sql<number>`row_number() over (partition by ${bucket} order by ${samples.activeClients})`
         .mapWith(Number)
-        .as("green_rank"),
-      greenCount: sql<number>`count(*) over (partition by ${bucket})`.mapWith(Number).as("green_count"),
+        .as("active_clients_rank"),
+      totalInstancesRank: sql<number>`row_number() over (partition by ${bucket} order by ${samples.totalInstances})`
+        .mapWith(Number)
+        .as("total_instances_rank"),
+      activeInstancesRank: sql<number>`row_number() over (partition by ${bucket} order by ${samples.activeInstances})`
+        .mapWith(Number)
+        .as("active_instances_rank"),
+      chargePowerRank: sql<number>`row_number() over (partition by ${bucket} order by ${samples.chargePower})`
+        .mapWith(Number)
+        .as("charge_power_rank"),
+      greenPowerRank: sql<number>`row_number() over (partition by ${bucket} order by ${samples.greenPower})`
+        .mapWith(Number)
+        .as("green_power_rank"),
     })
     .from(samples)
     .where(where)
-    .as("ranked_power");
-  const chargeMedianRank = sql`${rankedPower.chargeRank} in ((${rankedPower.chargeCount} + 1) / 2, (${rankedPower.chargeCount} + 2) / 2)`;
-  const greenMedianRank = sql`${rankedPower.greenRank} in ((${rankedPower.greenCount} + 1) / 2, (${rankedPower.greenCount} + 2) / 2)`;
+    .as("ranked_samples");
+  const medianRank = (rank: typeof rankedSamples.totalClientsRank) =>
+    sql`${rank} in ((${rankedSamples.sampleCount} + 1) / 2, (${rankedSamples.sampleCount} + 2) / 2)`;
+  type RankedAggregationColumn =
+    | typeof rankedSamples.totalClients
+    | typeof rankedSamples.activeClients
+    | typeof rankedSamples.totalInstances
+    | typeof rankedSamples.activeInstances
+    | typeof rankedSamples.chargePower
+    | typeof rankedSamples.greenPower;
+  const medianValue = (rank: typeof rankedSamples.totalClientsRank, value: RankedAggregationColumn) =>
+    sql<number>`avg(case when ${medianRank(rank)} then ${value} end)`.mapWith(Number);
   const medians = db
     .select({
-      bucket: rankedPower.bucket,
-      chargePower: sql<number>`avg(case when ${chargeMedianRank} then ${rankedPower.chargePower} end)`.mapWith(Number),
-      greenPower: sql<number>`avg(case when ${greenMedianRank} then ${rankedPower.greenPower} end)`.mapWith(Number),
+      bucket: rankedSamples.bucket,
+      totalClients:
+        sql<number>`cast(round(${medianValue(rankedSamples.totalClientsRank, rankedSamples.totalClients)}) as integer)`.mapWith(
+          Number,
+        ),
+      activeClients:
+        sql<number>`cast(round(${medianValue(rankedSamples.activeClientsRank, rankedSamples.activeClients)}) as integer)`.mapWith(
+          Number,
+        ),
+      totalInstances:
+        sql<number>`cast(round(${medianValue(rankedSamples.totalInstancesRank, rankedSamples.totalInstances)}) as integer)`.mapWith(
+          Number,
+        ),
+      activeInstances:
+        sql<number>`cast(round(${medianValue(rankedSamples.activeInstancesRank, rankedSamples.activeInstances)}) as integer)`.mapWith(
+          Number,
+        ),
+      chargePower: medianValue(rankedSamples.chargePowerRank, rankedSamples.chargePower),
+      greenPower: medianValue(rankedSamples.greenPowerRank, rankedSamples.greenPower),
     })
-    .from(rankedPower)
-    .where(sql`${chargeMedianRank} or ${greenMedianRank}`)
-    .groupBy(sql`${rankedPower.bucket}`)
+    .from(rankedSamples)
+    .groupBy(sql`${rankedSamples.bucket}`)
     .all();
-  const medianByBucket = new Map<number, { chargePower: number; greenPower: number }>();
+  const medianByBucket = new Map<
+    number,
+    Pick<Sample, "totalClients" | "activeClients" | "totalInstances" | "activeInstances" | "chargePower" | "greenPower">
+  >();
   for (const median of medians) {
     medianByBucket.set(Number(median.bucket), {
+      totalClients: Number(median.totalClients),
+      activeClients: Number(median.activeClients),
+      totalInstances: Number(median.totalInstances),
+      activeInstances: Number(median.activeInstances),
       chargePower: Number(median.chargePower),
       greenPower: Number(median.greenPower),
     });
@@ -238,8 +281,8 @@ export const getHistory = (range: HistoryRange, powerAggregation: PowerAggregati
 
   return rows.map((row) => {
     const median = medianByBucket.get(Math.floor(row.timestamp / bucketSeconds));
-    if (!median) throw new Error(`Missing daily power median for timestamp=${row.timestamp}`);
-    return { ...row, chargePower: median.chargePower, greenPower: median.greenPower };
+    if (!median) throw new Error(`Missing daily median for timestamp=${row.timestamp}`);
+    return { ...row, ...median };
   });
 };
 

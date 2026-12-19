@@ -12,7 +12,7 @@ const powerAggregation = {
   name: "powerAggregation",
   in: "path",
   required: true,
-  description: "Daily charge and green power aggregation for 1y and all.",
+  description: "Daily client, instance, charge power, and green power aggregation for 1y and all.",
   schema: { type: "string", enum: ["min", "max", "average", "median"] },
 };
 
@@ -49,9 +49,9 @@ export const openapi = {
     },
     "/api/history/{range}/{powerAggregation}": {
       get: {
-        summary: "Get sample history with power aggregation",
+        summary: "Get sample history with daily aggregation",
         description:
-          "Returns sample history. The power aggregation applies to daily charge and green power values for 1y and all.",
+          "Returns sample history. The aggregation applies to daily client counts, instance counts, charge power, and green power for 1y and all.",
         parameters: [range, powerAggregation],
         responses: { "200": response("HistoryResponse", "Sample history for the selected range.") },
       },
