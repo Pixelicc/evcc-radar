@@ -28,7 +28,7 @@
     "green_energy": 50394.91496213337,
     "source": "https://web.archive.org/web/20230205101327id_/https://api.evcc.io/v1/total",
     "suspicious": true,
-    "archive_note": "Flagged suspicious in the source archive; retained here for audit but not included in the database backfill."
+    "archive_note": "Suspicious; archived, not imported."
   },
   {
     "timestamp": 1678084176,
@@ -44,7 +44,7 @@
     "green_energy": 121379.53606551926,
     "source": "https://web.archive.org/web/20230306062936id_/https://api.evcc.io/v1/total",
     "suspicious": true,
-    "archive_note": "Flagged suspicious in the source archive; retained here for audit but not included in the database backfill."
+    "archive_note": "Suspicious; archived, not imported."
   },
   {
     "timestamp": 1683058421,
@@ -60,7 +60,7 @@
     "green_energy": 44666275.368714295,
     "source": "https://github.com/evcc-io/evcc/discussions/4554#discussioncomment-5784959",
     "suspicious": true,
-    "archive_note": "Flagged suspicious in the source archive; retained here for audit but not included in the database backfill."
+    "archive_note": "Suspicious; archived, not imported."
   },
   {
     "timestamp": 1688500499,
@@ -76,7 +76,7 @@
     "green_energy": 57345336.723213695,
     "source": "https://web.archive.org/web/20230704195459id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1691817590,
@@ -92,7 +92,7 @@
     "green_energy": 117769651.59162238,
     "source": "https://web.archive.org/web/20230812051950id_/https://api.evcc.io/v1/total",
     "suspicious": true,
-    "archive_note": "Flagged suspicious in the source archive; retained here for audit but not included in the database backfill."
+    "archive_note": "Suspicious; archived, not imported."
   },
   {
     "timestamp": 1695825018,
@@ -108,7 +108,7 @@
     "green_energy": 117769651.59162238,
     "source": "https://web.archive.org/web/20230927143018id_/https://api.evcc.io/v1/total",
     "suspicious": true,
-    "archive_note": "Flagged suspicious in the source archive; retained here for audit but not included in the database backfill."
+    "archive_note": "Suspicious; archived, not imported."
   },
   {
     "timestamp": 1706780380,
@@ -124,7 +124,7 @@
     "green_energy": 146224736.95266542,
     "source": "https://web.archive.org/web/20240201093940id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1713469320,
@@ -140,7 +140,7 @@
     "green_energy": 165571683.73015115,
     "source": "https://web.archive.org/web/20240418194200id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1715387939,
@@ -156,7 +156,7 @@
     "green_energy": 175934137.6213397,
     "source": "https://web.archive.org/web/20240511003859id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1720982566,
@@ -172,7 +172,7 @@
     "green_energy": 258368143.64883015,
     "source": "https://web.archive.org/web/20240714184246id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1722588207,
@@ -188,7 +188,7 @@
     "green_energy": 258826515.345568,
     "source": "https://github.com/evcc-io/evcc/discussions/15195",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1723819145,
@@ -204,7 +204,7 @@
     "green_energy": 259182336.15300786,
     "source": "https://web.archive.org/web/20240816143905id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1727282452,
@@ -220,7 +220,7 @@
     "green_energy": 268793438.73398495,
     "source": "https://web.archive.org/web/20240925164052id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1728041752,
@@ -236,7 +236,7 @@
     "green_energy": 268948974.4328329,
     "source": "https://web.archive.org/web/20241004113552id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1733343603,
@@ -252,7 +252,7 @@
     "green_energy": 273874766.7222321,
     "source": "https://web.archive.org/web/20241204202003id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1733479552,
@@ -268,7 +268,7 @@
     "green_energy": 273882457.9708571,
     "source": "https://web.archive.org/web/20241206100552id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1733857359,
@@ -284,7 +284,7 @@
     "green_energy": 273890334.92736787,
     "source": "https://web.archive.org/web/20241210190239id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1738448235,
@@ -300,7 +300,7 @@
     "green_energy": 282771732.269869,
     "source": "https://web.archive.org/web/20250201221715id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1741478766,
@@ -316,7 +316,7 @@
     "green_energy": 300110684.43583834,
     "source": "https://web.archive.org/web/20250309000606id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1743190825,
@@ -332,7 +332,7 @@
     "green_energy": 314465799.4107094,
     "source": "https://web.archive.org/web/20250328194025id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1744358647,
@@ -348,7 +348,7 @@
     "green_energy": 323562580.0988077,
     "source": "https://web.archive.org/web/20250411080407id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1745243677,
@@ -364,7 +364,7 @@
     "green_energy": 323901283.88081557,
     "source": "https://web.archive.org/web/20250421135437id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1745770432,
@@ -380,7 +380,7 @@
     "green_energy": 324156607.17351675,
     "source": "https://web.archive.org/web/20250427161352id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1747172756,
@@ -396,7 +396,7 @@
     "green_energy": 333738405.71023965,
     "source": "https://web.archive.org/web/20250513214556id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1747385210,
@@ -412,7 +412,7 @@
     "green_energy": 333836011.0603001,
     "source": "https://web.archive.org/web/20250516084650id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1749751415,
@@ -428,7 +428,7 @@
     "green_energy": 347857369.0910277,
     "source": "https://web.archive.org/web/20250612180335id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1750113128,
@@ -444,7 +444,7 @@
     "green_energy": 348023431.3488017,
     "source": "https://web.archive.org/web/20250616223208id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1750426380,
@@ -460,7 +460,7 @@
     "green_energy": 369669528.93555534,
     "source": "https://web.archive.org/web/20250620133300id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1754366320,
@@ -476,7 +476,7 @@
     "green_energy": 413012614.04097503,
     "source": "https://web.archive.org/web/20250805035840id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1754578752,
@@ -492,7 +492,7 @@
     "green_energy": 413155118.4364571,
     "source": "https://web.archive.org/web/20250807145912id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1754938557,
@@ -508,7 +508,7 @@
     "green_energy": 417883596.98741484,
     "source": "https://web.archive.org/web/20250811185557id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1755027175,
@@ -524,7 +524,7 @@
     "green_energy": 418057566.20770913,
     "source": "https://web.archive.org/web/20250812193255id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1755804993,
@@ -540,7 +540,7 @@
     "green_energy": 424276598.43259406,
     "source": "https://web.archive.org/web/20250821193633id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1756332015,
@@ -556,7 +556,7 @@
     "green_energy": 425381368.7939741,
     "source": "https://web.archive.org/web/20250827220015id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1758297925,
@@ -572,7 +572,7 @@
     "green_energy": 442670482.5637544,
     "source": "https://web.archive.org/web/20250919160525id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1759436086,
@@ -588,7 +588,7 @@
     "green_energy": 469013698.72154236,
     "source": "https://web.archive.org/web/20251002201446id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1762261120,
@@ -604,7 +604,7 @@
     "green_energy": 479261415.3192738,
     "source": "https://web.archive.org/web/20251104125840id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1765314574,
@@ -620,7 +620,7 @@
     "green_energy": 493047440.7885222,
     "source": "https://web.archive.org/web/20251209210934id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1765314584,
@@ -636,7 +636,7 @@
     "green_energy": 493047440.8273364,
     "source": "https://web.archive.org/web/20251209210944id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1765794423,
@@ -652,7 +652,7 @@
     "green_energy": 493092784.0131836,
     "source": "https://web.archive.org/web/20251215102703id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1767213543,
@@ -668,7 +668,7 @@
     "green_energy": 493381822.4814523,
     "source": "https://web.archive.org/web/20251231203903id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1770915804,
@@ -684,7 +684,7 @@
     "green_energy": 514904293.7319782,
     "source": "https://web.archive.org/web/20260212170324id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1771118559,
@@ -700,7 +700,7 @@
     "green_energy": 515161920.4740727,
     "source": "https://web.archive.org/web/20260215012239id_/https://api.evcc.io/v1/total",
     "suspicious": false,
-    "archive_note": "Affected cumulative energy: this pre-cleanup snapshot includes rogue telemetry identified by EVCC. Migration 0002 sets charge_energy and green_energy to 0; client, instance, and power metrics are still imported unchanged."
+    "archive_note": "Energy fields zeroed by migration 0002; other metrics retained."
   },
   {
     "timestamp": 1775499523,
@@ -716,7 +716,7 @@
     "green_energy": 545144902.8143159,
     "source": "https://web.archive.org/web/20260406181843id_/https://api.evcc.io/v1/total",
     "suspicious": true,
-    "archive_note": "Flagged suspicious in the source archive; retained here for audit but not included in the database backfill."
+    "archive_note": "Suspicious; archived, not imported."
   },
   {
     "timestamp": 1775737932,
@@ -732,7 +732,7 @@
     "green_energy": 545407823.9947504,
     "source": "https://web.archive.org/web/20260409123212id_/https://api.evcc.io/v1/total",
     "suspicious": true,
-    "archive_note": "Flagged suspicious in the source archive; retained here for audit but not included in the database backfill."
+    "archive_note": "Suspicious; archived, not imported."
   },
   {
     "timestamp": 1776550585,
@@ -748,7 +748,7 @@
     "green_energy": 550543222.9683995,
     "source": "https://web.archive.org/web/20260418221625id_/https://api.evcc.io/v1/total",
     "suspicious": true,
-    "archive_note": "Flagged suspicious in the source archive; retained here for audit but not included in the database backfill."
+    "archive_note": "Suspicious; archived, not imported."
   },
   {
     "timestamp": 1777296546,
@@ -764,7 +764,7 @@
     "green_energy": 556775165.6975169,
     "source": "https://web.archive.org/web/20260427132906id_/https://api.evcc.io/v1/total",
     "suspicious": true,
-    "archive_note": "Flagged suspicious in the source archive; retained here for audit but not included in the database backfill."
+    "archive_note": "Suspicious; archived, not imported."
   },
   {
     "timestamp": 1780120124,
@@ -780,7 +780,7 @@
     "green_energy": 612375227.6479404,
     "source": "https://web.archive.org/web/20260530054844id_/https://api.evcc.io/v1/total",
     "suspicious": true,
-    "archive_note": "Flagged suspicious in the source archive; retained here for audit but not included in the database backfill."
+    "archive_note": "Suspicious; archived, not imported."
   },
   {
     "timestamp": 1783988487,
@@ -796,7 +796,7 @@
     "green_energy": 237249368851066.2,
     "source": "https://web.archive.org/web/20260714002127id_/https://api.evcc.io/v1/total",
     "suspicious": true,
-    "archive_note": "Flagged suspicious in the source archive; retained here for audit but not included in the database backfill."
+    "archive_note": "Suspicious; archived, not imported."
   },
   {
     "timestamp": 1786149688,
@@ -812,7 +812,7 @@
     "green_energy": 32283800.421179663,
     "source": "https://web.archive.org/web/20260808004128id_/https://api.evcc.io/v1/total",
     "suspicious": true,
-    "archive_note": "Flagged suspicious in the source archive; retained here for audit but not included in the database backfill."
+    "archive_note": "Suspicious; archived, not imported."
   },
   {
     "timestamp": 1787005616,
