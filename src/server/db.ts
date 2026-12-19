@@ -23,6 +23,7 @@ mkdirSync(dirname(DB_PATH), { recursive: true });
 
 const sqlite = new Database(DB_PATH);
 sqlite.run("PRAGMA journal_mode = WAL;");
+sqlite.run("PRAGMA foreign_keys = ON;");
 
 const db = drizzle({ client: sqlite, schema: { samples, sampleProvenance } });
 

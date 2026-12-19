@@ -6,7 +6,19 @@ CREATE TABLE `sample_provenance` (
 );
 --> statement-breakpoint
 
-INSERT INTO `samples` (`timestamp`, `total_clients`, `active_clients`, `total_instances`, `active_instances`, `charge_power`, `green_power`, `max_charge_power`, `max_green_power`, `charge_energy`, `green_energy`)
+CREATE TEMP TABLE `_historical_backfill_inserted` (
+	`timestamp` integer PRIMARY KEY NOT NULL
+);
+--> statement-breakpoint
+
+CREATE TEMP TRIGGER `_historical_backfill_inserted_trigger`
+AFTER INSERT ON `samples`
+BEGIN
+	INSERT INTO `_historical_backfill_inserted` (`timestamp`) VALUES (NEW.`timestamp`);
+END;
+--> statement-breakpoint
+
+INSERT OR IGNORE INTO `samples` (`timestamp`, `total_clients`, `active_clients`, `total_instances`, `active_instances`, `charge_power`, `green_power`, `max_charge_power`, `max_green_power`, `charge_energy`, `green_energy`)
 VALUES
   (1670886727, 351, 34, 401, 34, 125.66057802563824, 4.049534207025576, 312.78084047614516, 218.54501332472384, 102782.48051965804, 26605.346336494862),
   (1688500499, 2014, 62, 2347, 62, 190.8093928681771, 51.20116205278418, 1904.6715856217438, 1699.459363353739, 61937136.09235395, 57345336.723213695),
@@ -50,7 +62,14 @@ VALUES
   (1787005616, 15821, 655, 32522, 669, 1149.5309480758735, 205.52505564511003, 14028.779407096574, 12526.54543023876, 62867571.80531536, 32968883.082039792),
   (1790327910, 16567, 2656, 35203, 2767, 11405.536083011799, 10245.028873065296, 16101.24034449903, 14090.89417911831, 66362329.80924385, 35190369.82849546);
 --> statement-breakpoint
-INSERT INTO `sample_provenance` (`timestamp`, `source`, `backfilled`)
+CREATE TEMP TABLE `_historical_backfill_sources` (
+	`timestamp` integer PRIMARY KEY NOT NULL,
+	`source` text NOT NULL,
+	`backfilled` boolean NOT NULL
+);
+--> statement-breakpoint
+
+INSERT INTO `_historical_backfill_sources` (`timestamp`, `source`, `backfilled`)
 VALUES
   (1670886727, 'https://web.archive.org/web/20221212231207id_/https://api.evcc.io/v1/total', 1),
   (1688500499, 'https://web.archive.org/web/20230704195459id_/https://api.evcc.io/v1/total', 1),
@@ -93,3 +112,19 @@ VALUES
   (1771118559, 'https://web.archive.org/web/20260215012239id_/https://api.evcc.io/v1/total', 1),
   (1787005616, 'https://web.archive.org/web/20260817222656id_/https://api.evcc.io/v1/total', 1),
   (1790327910, 'https://web.archive.org/web/20260925091830id_/https://api.evcc.io/v1/total', 1);
+--> statement-breakpoint
+
+INSERT INTO `sample_provenance` (`timestamp`, `source`, `backfilled`)
+SELECT sources.`timestamp`, sources.`source`, sources.`backfilled`
+FROM `_historical_backfill_sources` AS sources
+INNER JOIN `_historical_backfill_inserted` AS inserted
+	ON inserted.`timestamp` = sources.`timestamp`;
+--> statement-breakpoint
+
+DROP TRIGGER `_historical_backfill_inserted_trigger`;
+--> statement-breakpoint
+
+DROP TABLE `_historical_backfill_inserted`;
+--> statement-breakpoint
+
+DROP TABLE `_historical_backfill_sources`;
