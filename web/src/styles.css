@@ -134,6 +134,23 @@ h1 .radar {
   gap: 0.4rem;
 }
 
+.power-aggregation {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.power-aggregation select {
+  border: 2px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.4rem 0.55rem;
+  font: inherit;
+}
+
 .panels {
   margin-top: 0.85rem;
 }
@@ -574,8 +591,19 @@ h1 .radar {
   }
 
   .panels,
-  .ranges {
+  .ranges,
+  .power-aggregation {
     width: 100%;
+  }
+
+  .power-aggregation {
+    justify-content: space-between;
+  }
+
+  .power-aggregation select {
+    min-height: 2.5rem;
+    flex: 1;
+    max-width: 60%;
   }
 
   .panels button,

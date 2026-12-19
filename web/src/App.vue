@@ -64,6 +64,15 @@
             {{ rangeLabel(r) }}
           </button>
         </div>
+        <label v-if="range === '1y' || range === 'all'" class="power-aggregation">
+          <span>{{ t("powerAggregation") }}</span>
+          <select v-model="powerAggregation">
+            <option value="min">{{ t("aggregationMin") }}</option>
+            <option value="max">{{ t("aggregationMax") }}</option>
+            <option value="average">{{ t("aggregationAverage") }}</option>
+            <option value="median">{{ t("aggregationMedian") }}</option>
+          </select>
+        </label>
       </div>
     </header>
 
@@ -141,7 +150,14 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
-import type { HistoryRange, HistoryResponse, LatestResponse, PatternsResponse, Sample } from "../../src/shared/types";
+import type {
+  HistoryRange,
+  HistoryResponse,
+  LatestResponse,
+  PatternsResponse,
+  PowerAggregation,
+  Sample,
+} from "../../src/shared/types";
 import { kwToMw, kwhToGwh } from "../../src/shared/units";
 import { COLORS } from "./colors";
 import { intlLocale, locale, setLocale, t } from "./i18n";
@@ -186,6 +202,7 @@ const formatDatapoints = (n: number): string => t("datapoints", { n: n.toLocaleS
 
 const panel = ref<PanelId>(panelFromHash());
 const range = ref<HistoryRange>("24h");
+const powerAggregation = ref<PowerAggregation>("average");
 const samples = ref<Sample[]>([]);
 const patterns = ref<PatternsResponse | null>(null);
 const latestTs = ref<number | null>(null);
@@ -204,10 +221,11 @@ const onHashChange = () => {
   panel.value = panelFromHash();
 };
 
-const load = async (r: HistoryRange) => {
+const load = async (r: HistoryRange, aggregation: PowerAggregation) => {
   try {
+    const aggregationPath = r === "1y" || r === "all" ? `/${aggregation}` : "";
     const [histRes, latestRes, patternsRes] = await Promise.all([
-      fetch(`/api/history/${r}`),
+      fetch(`/api/history/${r}${aggregationPath}`),
       fetch("/api/latest"),
       fetch("/api/patterns/all"),
     ]);
@@ -233,11 +251,11 @@ const load = async (r: HistoryRange) => {
 let pollId: ReturnType<typeof setInterval> | null = null;
 
 watch(
-  range,
-  (r) => {
-    void load(r);
+  () => [range.value, powerAggregation.value] as const,
+  ([r, aggregation]) => {
+    void load(r, aggregation);
     if (pollId) clearInterval(pollId);
-    pollId = setInterval(() => void load(r), 60_000);
+    pollId = setInterval(() => void load(r, aggregation), 60_000);
   },
   { immediate: true },
 );

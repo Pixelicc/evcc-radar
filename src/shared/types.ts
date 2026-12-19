@@ -27,6 +27,8 @@ export type Sample = {
 
 export type HistoryRange = "1h" | "24h" | "7d" | "30d" | "1y" | "all";
 
+export type PowerAggregation = "min" | "max" | "average" | "median";
+
 export type LatestResponse = {
   sample: Sample | null;
   totalSamples: number;
