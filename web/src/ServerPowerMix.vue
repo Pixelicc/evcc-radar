@@ -47,6 +47,7 @@ const load = async () => {
     const { solar, batteries, grid } = result.power.breakdown;
     logger.info("App", `ServerEnergyMix Solar=${solar}% Batteries=${batteries}% Grid=${grid}% (Loaded)`);
   } catch (cause) {
+    metrics.value = null;
     error.value = true;
     logger.error(
       "App",
