@@ -85,6 +85,7 @@
           :timestamps="timestamps"
           :series="clientsSeries"
           :show-points="range === '1h'"
+          :date-only="range === '1y' || range === 'all'"
           integer-y-axis
         />
         <TimeSeriesChart
@@ -92,6 +93,7 @@
           :timestamps="timestamps"
           :series="instancesSeries"
           :show-points="range === '1h'"
+          :date-only="range === '1y' || range === 'all'"
           integer-y-axis
         />
         <TimeSeriesChart
@@ -99,6 +101,7 @@
           :timestamps="timestamps"
           :series="powerSeries"
           :show-points="range === '1h'"
+          :date-only="range === '1y' || range === 'all'"
           unit="MW"
           shared-y-axis
         />
@@ -107,6 +110,7 @@
           :timestamps="timestamps"
           :series="peakPowerSeries"
           :show-points="range === '1h'"
+          :date-only="range === '1y' || range === 'all'"
           unit="MW"
           shared-y-axis
         />
@@ -115,6 +119,7 @@
           :timestamps="timestamps"
           :series="energySeries"
           :show-points="range === '1h'"
+          :date-only="range === '1y' || range === 'all'"
           unit="GWh"
         />
       </template>

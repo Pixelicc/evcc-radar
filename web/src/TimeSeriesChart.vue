@@ -30,6 +30,7 @@ const props = defineProps<{
   sharedYAxis?: boolean;
   integerYAxis?: boolean;
   showPoints?: boolean;
+  dateOnly?: boolean;
 }>();
 
 const NARROW_PX = 520;
@@ -81,10 +82,20 @@ const formatAxisTimes = (splits: number[], incrSec: number, spanSec: number): st
   });
 };
 
-const formatLegendTime = (tsSec: number, spanSec: number): string => {
+const formatLegendTime = (tsSec: number, spanSec: number, dateOnly = false): string => {
+  if (dateOnly) {
+    return new Date(tsSec * 1000).toLocaleDateString(intlLocale.value, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  }
   const [label] = formatAxisTimes([tsSec], 1, spanSec);
   return (label ?? "—").replaceAll("\n", ", ");
 };
+
+const timeSpanSec = (timestamps: number[]): number =>
+  timestamps.length >= 2 ? timestamps[timestamps.length - 1]! - timestamps[0]! : 0;
 
 const livePlots = new Set<uPlot>();
 
@@ -140,7 +151,6 @@ const buildPlot = async () => {
   lastNarrow = narrow;
 
   const xs = props.timestamps;
-  const spanSec = xs.length >= 2 ? xs[xs.length - 1]! - xs[0]! : 0;
   const data = plotData();
   const axisSeries = props.sharedYAxis ? props.series.slice(0, 1) : props.series;
   const dualY = axisSeries.length >= 2;
@@ -199,13 +209,14 @@ const buildPlot = async () => {
         ticks: { stroke: rgba(COLORS.navy, 0.2) },
         space: narrow ? 60 : 72,
         size: 48,
-        values: (_u, splits, _axisIdx, _foundSpace, foundIncr) => formatAxisTimes(splits, foundIncr, spanSec),
+        values: (u, splits, _axisIdx, _foundSpace, foundIncr) =>
+          formatAxisTimes(splits, foundIncr, timeSpanSec(u.data[0])),
       },
       ...yAxes,
     ],
     series: [
       {
-        value: (_u, raw) => (raw == null ? "—" : formatLegendTime(raw, spanSec)),
+        value: (u, raw) => (raw == null ? "—" : formatLegendTime(raw, timeSpanSec(u.data[0]), props.dateOnly)),
       },
       ...props.series.map((s, i) => ({
         label: s.label,
