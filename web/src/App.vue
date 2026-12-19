@@ -71,17 +71,43 @@
       <p v-if="error" class="error">{{ error }}</p>
 
       <template v-if="panel === 'overview'">
-        <TimeSeriesChart :title="t('clients')" :timestamps="timestamps" :series="clientsSeries" integer-y-axis />
-        <TimeSeriesChart :title="t('instances')" :timestamps="timestamps" :series="instancesSeries" integer-y-axis />
-        <TimeSeriesChart :title="t('power')" :timestamps="timestamps" :series="powerSeries" unit="MW" shared-y-axis />
+        <TimeSeriesChart
+          :title="t('clients')"
+          :timestamps="timestamps"
+          :series="clientsSeries"
+          :show-points="range === '1h'"
+          integer-y-axis
+        />
+        <TimeSeriesChart
+          :title="t('instances')"
+          :timestamps="timestamps"
+          :series="instancesSeries"
+          :show-points="range === '1h'"
+          integer-y-axis
+        />
+        <TimeSeriesChart
+          :title="t('power')"
+          :timestamps="timestamps"
+          :series="powerSeries"
+          :show-points="range === '1h'"
+          unit="MW"
+          shared-y-axis
+        />
         <TimeSeriesChart
           :title="t('peakPower')"
           :timestamps="timestamps"
           :series="peakPowerSeries"
+          :show-points="range === '1h'"
           unit="MW"
           shared-y-axis
         />
-        <TimeSeriesChart :title="t('energy')" :timestamps="timestamps" :series="energySeries" unit="GWh" />
+        <TimeSeriesChart
+          :title="t('energy')"
+          :timestamps="timestamps"
+          :series="energySeries"
+          :show-points="range === '1h'"
+          unit="GWh"
+        />
       </template>
 
       <PatternsPanel v-else :patterns="patterns" />
