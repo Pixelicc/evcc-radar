@@ -134,6 +134,37 @@ h1 .radar {
   gap: 0.4rem;
 }
 
+.power-aggregation {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.power-aggregation select {
+  appearance: none;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--surface);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position:
+    calc(100% - 13px) 50%,
+    calc(100% - 8px) 50%;
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
+  color: var(--ink);
+  padding: 0.4rem 1.8rem 0.4rem 0.55rem;
+  font: inherit;
+}
+
+.power-aggregation select:focus {
+  border-radius: 0;
+  outline: none;
+}
+
 .panels {
   margin-top: 0.85rem;
 }
@@ -574,8 +605,19 @@ h1 .radar {
   }
 
   .panels,
-  .ranges {
+  .ranges,
+  .power-aggregation {
     width: 100%;
+  }
+
+  .power-aggregation {
+    justify-content: space-between;
+  }
+
+  .power-aggregation select {
+    min-height: 2.5rem;
+    flex: 1;
+    max-width: 60%;
   }
 
   .panels button,

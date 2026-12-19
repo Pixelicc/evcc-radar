@@ -1,8 +1,8 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { serveStatic } from "@hono/bun";
 import { Scalar } from "@scalar/hono-api-reference";
 import { join } from "node:path";
-import type { HistoryRange } from "../shared/types";
+import type { HistoryRange, PowerAggregation } from "../shared/types";
 import { closeDb, getHistory, getLatest, getPatterns, getTotalSamples } from "./db";
 import { logger } from "./logger";
 import { openapi } from "./openapi";
@@ -10,6 +10,7 @@ import { startPoller } from "./poller";
 
 const PORT = Number(process.env.PORT ?? 3000);
 const RANGES = new Set<HistoryRange>(["1h", "24h", "7d", "30d", "1y", "all"]);
+const POWER_AGGREGATIONS = new Set<PowerAggregation>(["min", "max", "average", "median"]);
 
 const app = new Hono();
 
@@ -23,13 +24,21 @@ app.get("/api/latest", (c) => {
   });
 });
 
-app.get("/api/history/:range", (c) => {
+const historyHandler = (c: Context) => {
   const raw = c.req.param("range") as HistoryRange;
   const range: HistoryRange = RANGES.has(raw) ? raw : "24h";
-  const samples = getHistory(range);
+  const rawPowerAggregation = c.req.param("powerAggregation");
+  if (rawPowerAggregation !== undefined && !POWER_AGGREGATIONS.has(rawPowerAggregation as PowerAggregation)) {
+    return c.json({ error: "Invalid powerAggregation; expected min, max, average, or median." }, 400);
+  }
+  const powerAggregation = (rawPowerAggregation as PowerAggregation | undefined) ?? "max";
+  const samples = getHistory(range, powerAggregation);
   c.header("Cache-Control", "public, max-age=30");
   return c.json({ range, samples });
-});
+};
+
+app.get("/api/history/:range", historyHandler);
+app.get("/api/history/:range/:powerAggregation", historyHandler);
 
 app.get("/api/patterns/:range", (c) => {
   const raw = c.req.param("range") as HistoryRange;

@@ -8,6 +8,14 @@ const range = {
   schema: { type: "string", example: "24h" },
 };
 
+const powerAggregation = {
+  name: "powerAggregation",
+  in: "path",
+  required: true,
+  description: "Daily charge and green power aggregation for 1y and all.",
+  schema: { type: "string", enum: ["min", "max", "average", "median"] },
+};
+
 const response = (schema: string, description: string) => ({
   description,
   content: { "application/json": { schema: { $ref: `#/components/schemas/${schema}` } } },
@@ -36,6 +44,15 @@ export const openapi = {
         summary: "Get sample history",
         description: "Returns samples in chronological order, aggregated when the range contains many samples.",
         parameters: [range],
+        responses: { "200": response("HistoryResponse", "Sample history for the selected range.") },
+      },
+    },
+    "/api/history/{range}/{powerAggregation}": {
+      get: {
+        summary: "Get sample history with power aggregation",
+        description:
+          "Returns sample history. The power aggregation applies to daily charge and green power values for 1y and all.",
+        parameters: [range, powerAggregation],
         responses: { "200": response("HistoryResponse", "Sample history for the selected range.") },
       },
     },

@@ -18,7 +18,8 @@ Interactive documentation is available at [`/api`](https://evcc-radar.pixelic.de
 | Endpoint | Description |
 | --- | --- |
 | `GET /api/latest` | Latest sample and `totalSamples` |
-| `GET /api/history/:range` | History for `1h`, `24h`, `7d`, `30d`, `1y`, or `all` |
+| `GET /api/history/:range` | History for `1h`, `24h`, `7d`, `30d`, `1y`, or `all` (defaults to daily maximums/peaks) |
+| `GET /api/history/:range/:powerAggregation` | Long-range daily charge and green power aggregation: `min`, `max`, `average`, or `median` |
 | `GET /api/patterns/:range` | Weekday×hour heatmap cells, typical-day hour averages, and insights (Europe/Berlin). Dashboard always uses `all` |
 | `GET /api/health` | Server Health |
 
