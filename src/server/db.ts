@@ -14,7 +14,7 @@ import type {
   Sample,
 } from "../shared/types";
 import { wToKw } from "../shared/units";
-import { samples, type SampleRow } from "./schema";
+import { sampleProvenance, samples, type SampleRow } from "./schema";
 
 const DB_PATH = join(import.meta.dir, "../../data/evcc-radar.db");
 const MIGRATIONS_FOLDER = join(import.meta.dir, "../../drizzle");
@@ -23,8 +23,9 @@ mkdirSync(dirname(DB_PATH), { recursive: true });
 
 const sqlite = new Database(DB_PATH);
 sqlite.run("PRAGMA journal_mode = WAL;");
+sqlite.run("PRAGMA foreign_keys = ON;");
 
-const db = drizzle({ client: sqlite, schema: { samples } });
+const db = drizzle({ client: sqlite, schema: { samples, sampleProvenance } });
 
 migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
 
