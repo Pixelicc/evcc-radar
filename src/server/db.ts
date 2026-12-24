@@ -86,6 +86,9 @@ export const getTotalSamples = (): number => {
   return row?.n ?? 0;
 };
 
+export const getAllSamples = (): Sample[] =>
+  db.select().from(samples).orderBy(asc(samples.timestamp)).all().map(rowToSample);
+
 const rangeFilter = (range: HistoryRange) =>
   range === "all" ? undefined : gte(samples.timestamp, Math.floor(Date.now() / 1000) - RANGE_SECONDS[range]);
 

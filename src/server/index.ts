@@ -3,7 +3,7 @@ import { serveStatic } from "@hono/bun";
 import { Scalar } from "@scalar/hono-api-reference";
 import { join } from "node:path";
 import type { HistoryRange, PowerAggregation } from "../shared/types";
-import { closeDb, getHistory, getLatest, getPatterns, getTotalSamples } from "./db";
+import { closeDb, getAllSamples, getHistory, getLatest, getPatterns, getTotalSamples } from "./db";
 import { logger } from "./logger";
 import { openapi } from "./openapi";
 import { startPoller } from "./poller";
@@ -45,6 +45,18 @@ app.get("/api/patterns/:range", (c) => {
   const range: HistoryRange = RANGES.has(raw) ? raw : "24h";
   c.header("Cache-Control", "public, max-age=300");
   return c.json(getPatterns(range));
+});
+
+app.get("/api/export", (c) => {
+  const token = process.env.EXPORT_API_TOKEN;
+  if (!token) return c.json({ error: "Data Export is not configured." }, 503);
+
+  const providedToken = /^Bearer ([^\s]+)$/i.exec(c.req.header("Authorization") ?? "")?.[1];
+  if (!providedToken || providedToken !== token) return c.json({ error: "Unauthorized." }, 401);
+
+  c.header("Cache-Control", "private, no-store");
+  c.header("Content-Disposition", 'attachment; filename="samples.json"');
+  return c.json(getAllSamples());
 });
 
 app.get("/api/health", (c) => c.json({ ok: true }));
