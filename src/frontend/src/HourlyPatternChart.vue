@@ -12,8 +12,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import uPlot, { type AlignedData, type Options } from "uplot";
 import "uplot/dist/uPlot.min.css";
-import type { PatternHour } from "../../src/shared/types";
-import { kwToMw } from "../../src/shared/units";
+import type { PatternHour } from "../../shared/types";
+import { kwToMw } from "../../shared/units";
 import { NARROW_AXIS_FONT, narrowYAxisSize } from "./chartAxes";
 import { COLORS, rgba } from "./colors";
 import { intlLocale, locale, t } from "./i18n";

@@ -52,8 +52,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import type { PatternCell } from "../../src/shared/types";
-import { kwToMw } from "../../src/shared/units";
+import type { PatternCell } from "../../shared/types";
+import { kwToMw } from "../../shared/units";
 import { COLORS, rgba } from "./colors";
 import { intlLocale, t, weekdayLabels } from "./i18n";
 
