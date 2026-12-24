@@ -1,6 +1,7 @@
 # EVCC Radar
 
 [![Datapoints](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fevcc-radar.pixelic.dev%2Fapi%2Flatest&query=%24.totalSamplesFormatted&label=Datapoints&color=0fdd41)](https://evcc-radar.pixelic.dev/)
+[![Dataset downloads](https://img.shields.io/github/downloads/Pixelicc/evcc-radar/dataset-latest/total?label=Dataset%20Downloads)](https://github.com/Pixelicc/evcc-radar/releases/tag/dataset-latest)
 [![Support EVCC](https://img.shields.io/badge/Support-EVCC-faf000)](https://sponsor.evcc.io/)
 
 Independent dashboard that polls the public [EVCC](https://evcc.io) totals API and charts clients, instances, power, and energy over time.
