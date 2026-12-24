@@ -265,14 +265,7 @@ onMounted(() => {
 });
 
 watch(
-  () =>
-    [
-      props.title,
-      props.unit,
-      props.sharedYAxis,
-      props.integerYAxis,
-      locale.value,
-    ] as const,
+  () => [props.title, props.unit, props.sharedYAxis, props.integerYAxis, locale.value] as const,
   () => {
     void buildPlot();
   },
