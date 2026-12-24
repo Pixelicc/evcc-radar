@@ -95,7 +95,6 @@ app.use(
   }),
 );
 app.get("/", serveStatic({ path: join(distDir, "index.html") }));
-app.get("*", (c) => c.redirect("/"));
 
 startPoller();
 
