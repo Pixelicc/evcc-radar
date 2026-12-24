@@ -29,7 +29,6 @@ const props = defineProps<{
   unit?: string;
   sharedYAxis?: boolean;
   integerYAxis?: boolean;
-  showPoints?: boolean;
   dateOnly?: boolean;
 }>();
 
@@ -224,7 +223,7 @@ const buildPlot = async () => {
         stroke: s.color.hex,
         width: 2.25,
         fill: rgba(s.color, i === 0 ? 0.16 : 0.1),
-        points: { show: props.showPoints !== false && props.timestamps.length < 80, size: 5, fill: s.color.hex },
+        points: { show: false, size: 5, fill: s.color.hex },
         value: (_u: uPlot, raw: number | null) => formatLocalizedNumber(raw),
       })),
     ],
@@ -266,15 +265,7 @@ onMounted(() => {
 });
 
 watch(
-  () =>
-    [
-      props.title,
-      props.unit,
-      props.sharedYAxis,
-      props.integerYAxis,
-      props.showPoints !== false && props.timestamps.length < 80,
-      locale.value,
-    ] as const,
+  () => [props.title, props.unit, props.sharedYAxis, props.integerYAxis, locale.value] as const,
   () => {
     void buildPlot();
   },

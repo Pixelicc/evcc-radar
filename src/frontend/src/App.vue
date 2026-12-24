@@ -84,7 +84,6 @@
           :title="t('clients')"
           :timestamps="timestamps"
           :series="clientsSeries"
-          :show-points="range === '1h'"
           :date-only="range === '1y' || range === 'all'"
           integer-y-axis
         />
@@ -92,7 +91,6 @@
           :title="t('instances')"
           :timestamps="timestamps"
           :series="instancesSeries"
-          :show-points="range === '1h'"
           :date-only="range === '1y' || range === 'all'"
           integer-y-axis
         />
@@ -100,7 +98,6 @@
           :title="t('power')"
           :timestamps="timestamps"
           :series="powerSeries"
-          :show-points="range === '1h'"
           :date-only="range === '1y' || range === 'all'"
           unit="MW"
           shared-y-axis
@@ -109,7 +106,6 @@
           :title="t('peakPower')"
           :timestamps="timestamps"
           :series="peakPowerSeries"
-          :show-points="range === '1h'"
           :date-only="range === '1y' || range === 'all'"
           unit="MW"
           shared-y-axis
@@ -118,7 +114,6 @@
           :title="t('energy')"
           :timestamps="timestamps"
           :series="energySeries"
-          :show-points="range === '1h'"
           :date-only="range === '1y' || range === 'all'"
           unit="GWh"
         />
