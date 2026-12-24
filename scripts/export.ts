@@ -20,12 +20,7 @@ const outputDirectory = dirname(inputPath);
 const samples = JSON.parse(await Bun.file(inputPath).text()) as Sample[];
 
 const csv = [fields.join(","), ...samples.map((sample) => fields.map((field) => sample[field]).join(","))].join("\n");
-const jsonl = samples.map((sample) => JSON.stringify(sample)).join("\n");
-
-await Promise.all([
-  writeFile(join(outputDirectory, "samples.csv"), `${csv}\n`),
-  writeFile(join(outputDirectory, "samples.jsonl"), jsonl ? `${jsonl}\n` : ""),
-]);
+await writeFile(join(outputDirectory, "samples.csv"), `${csv}\n`);
 
 const formatDate = (timestamp?: number) =>
   timestamp == null ? "N/A" : new Date(timestamp * 1000).toISOString().slice(0, 10);
