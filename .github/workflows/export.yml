@@ -17,6 +17,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
 
       - name: Download Samples and create Formats
+        id: dataset
         env:
           EVCC_RADAR_API_TOKEN: ${{ secrets.EVCC_RADAR_API_TOKEN }}
         run: |
@@ -25,20 +26,32 @@ jobs:
             --header "Authorization: Bearer ${EVCC_RADAR_API_TOKEN}" \
             "https://evcc-radar.pixelic.dev/api/export" \
             --output samples.json
-          bun run scripts/export.ts samples.json
+          bun run scripts/export.ts samples.json >> "$GITHUB_OUTPUT"
           tar -cf - samples.csv samples.json samples.jsonl | zstd -19 -o samples.tar.zst
+          compressed_bytes=$(stat -c%s samples.tar.zst)
+          uncompressed_bytes=$(($(wc -c < samples.csv) + $(wc -c < samples.json) + $(wc -c < samples.jsonl)))
+          echo "compressed_size=$(numfmt --to=iec-i --suffix=B "$compressed_bytes")" >> "$GITHUB_OUTPUT"
+          echo "uncompressed_size=$(numfmt --to=iec-i --suffix=B "$uncompressed_bytes")" >> "$GITHUB_OUTPUT"
 
       - name: Publish Latest Dataset
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: dataset-latest
+          START_DATE: ${{ steps.dataset.outputs.start_date }}
+          END_DATE: ${{ steps.dataset.outputs.end_date }}
+          SAMPLE_COUNT: ${{ steps.dataset.outputs.sample_count }}
+          COMPRESSED_SIZE: ${{ steps.dataset.outputs.compressed_size }}
+          UNCOMPRESSED_SIZE: ${{ steps.dataset.outputs.uncompressed_size }}
         run: |
           RELEASE_NAME="Dataset $(date -u +'%Y-%m')"
+          RELEASE_NOTES=$(printf 'Start: %s\nEnd: %s\nSamples: %s\nCompressed Size: %s\nUncompressed Size: %s' \
+            "$START_DATE" "$END_DATE" "$SAMPLE_COUNT" "$COMPRESSED_SIZE" "$UNCOMPRESSED_SIZE")
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" samples.tar.zst --clobber --repo "$GITHUB_REPOSITORY"
-            gh release edit "$TAG" --title "$RELEASE_NAME" --repo "$GITHUB_REPOSITORY"
+            gh release edit "$TAG" --title "$RELEASE_NAME" --notes "$RELEASE_NOTES" --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$TAG" samples.tar.zst \
               --title "$RELEASE_NAME" \
+              --notes "$RELEASE_NOTES" \
               --repo "$GITHUB_REPOSITORY"
           fi

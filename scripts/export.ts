@@ -27,4 +27,9 @@ await Promise.all([
   writeFile(join(outputDirectory, "samples.jsonl"), jsonl ? `${jsonl}\n` : ""),
 ]);
 
-console.log(`Created CSV and JSONL exports for ${samples.length} samples.`);
+const formatDate = (timestamp?: number) =>
+  timestamp == null ? "N/A" : new Date(timestamp * 1000).toISOString().slice(0, 10);
+
+console.log(`start_date=${formatDate(samples[0]?.timestamp)}`);
+console.log(`end_date=${formatDate(samples.at(-1)?.timestamp)}`);
+console.log(`sample_count=${samples.length}`);
