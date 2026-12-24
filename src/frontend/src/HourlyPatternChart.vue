@@ -147,7 +147,7 @@ const buildPlot = async () => {
         width: 2.25,
         fill: rgba(s.color, i === 0 ? 0.16 : 0.1),
         spanGaps: false,
-        points: { show: true, size: 5, fill: s.color.hex },
+        points: { show: false, size: 5, fill: s.color.hex },
         value: (_u: uPlot, raw: number | null) => formatLocalizedNumber(raw),
       })),
     ],
