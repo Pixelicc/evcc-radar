@@ -48,7 +48,7 @@ app.get("/api/patterns/:range", (c) => {
 });
 
 app.get("/api/export", (c) => {
-  const token = process.env.EXPORT_API_TOKEN;
+  const token = process.env.EVCC_RADAR_API_TOKEN;
   if (!token) return c.json({ error: "Data Export is not configured." }, 503);
 
   const providedToken = /^Bearer ([^\s]+)$/i.exec(c.req.header("Authorization") ?? "")?.[1];
