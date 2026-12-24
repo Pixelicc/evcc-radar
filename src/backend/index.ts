@@ -79,7 +79,7 @@ app.get(
   }),
 );
 
-const distDir = join(import.meta.dir, "../../web/dist");
+const distDir = join(import.meta.dir, "../frontend/dist");
 app.get("/robots.txt", (c) => c.notFound()); // Cloudflare overwrites this anyways.
 app.use(
   "/*",

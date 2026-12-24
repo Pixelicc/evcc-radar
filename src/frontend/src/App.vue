@@ -162,8 +162,8 @@ import type {
   PatternsResponse,
   PowerAggregation,
   Sample,
-} from "../../src/shared/types";
-import { kwToMw, kwhToGwh } from "../../src/shared/units";
+} from "../../shared/types";
+import { kwToMw, kwhToGwh } from "../../shared/units";
 import { COLORS } from "./colors";
 import { intlLocale, locale, setLocale, t } from "./i18n";
 import { logger } from "./logger";

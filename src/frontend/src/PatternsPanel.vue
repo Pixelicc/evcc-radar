@@ -31,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-import type { PatternSlot, PatternsResponse } from "../../src/shared/types";
+import type { PatternSlot, PatternsResponse } from "../../shared/types";
 import HourlyPatternChart from "./HourlyPatternChart.vue";
 import { intlLocale, t, weekdayLabels } from "./i18n";
 import PatternHeatmap from "./PatternHeatmap.vue";
