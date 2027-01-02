@@ -13,7 +13,7 @@
     "prettier:write": "bunx prettier . --write"
   },
   "dependencies": {
-    "@hono/bun": "^1.0.1",
+    "@hono/bun": "^1.0.3",
     "@pixelic/logger": "npm:@jsr/pixelic__logger@^0.3.0",
     "@pixelic/web-logger": "npm:@jsr/pixelic__web-logger@^0.0.1",
     "@scalar/hono-api-reference": "^0.12.30",
